@@ -718,6 +718,31 @@ function paint(t){
  const b=$('acct');b.textContent=acct?acct.id+(syncOk?'':' (동기화 안 됨)'):'로그인';b.className=acct&&!syncOk?'bad':'';
  if(t)toast(t);
 }
+/* 아이디 등록: 아이디만으로 만든 열쇠로 "사용 중" 표시를 남겨 같은 아이디의 가입을 막는다.
+   중앙 서버가 없어 실수로 겹치는 것을 막는 용도이고, 일부러 우회하는 것까지 막지는 못한다. */
+const IDTAG='coin-paper-id',IK=KEY+'-idmark';
+async function idKey(id){
+ const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode('id|'+id.normalize('NFC').toLowerCase()),'PBKDF2',false,['deriveBits']);
+ return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:200000,salt:e.encode('coin-paper-id')},k,256));
+}
+/* 서버마다 표시를 찾거나(ev 없음) 남긴다(ev 있음). 응답한 곳과 찾은 곳의 수를 돌려준다 */
+async function idRelay(pk,ev){
+ const one=u=>new Promise(res=>{let w,hit=false,t;const end=ok=>{clearTimeout(t);try{w.close()}catch(e){}res({ok,hit})};
+  try{w=new WebSocket(u)}catch(e){return res({ok:false,hit})}
+  t=setTimeout(()=>end(false),7000);w.onerror=w.onclose=()=>end(false);
+  w.onopen=()=>w.send(JSON.stringify(ev?['EVENT',ev]:['REQ','i',{kinds:[KIND],authors:[pk],'#d':[IDTAG]}]));
+  w.onmessage=m=>{let d;try{d=JSON.parse(m.data)}catch(e){return}
+   if(ev){if(d[0]==='OK'&&d[1]===ev.id)end(!!d[2])}
+   else if(d[0]==='EVENT'&&d[2]?.pubkey===pk)hit=true;
+   else if(d[0]==='EOSE')end(true);else if(d[0]==='CLOSED')end(false)}});
+ const r=await Promise.all(RELAYS.map(one));return{ok:r.filter(x=>x.ok).length,hit:r.filter(x=>x.hit).length};
+}
+const idTaken=async id=>idRelay(CPSign.pub(await idKey(id)));
+async function idMark(id){
+ const m=lsGet(IK);if(m&&m.id===id&&Date.now()-m.at<5*864e5)return;
+ const k=await idKey(id),r=await idRelay(CPSign.pub(k),CPSign.sign({kind:KIND,created_at:Math.floor(Date.now()/1000),tags:[['d',IDTAG]],content:'taken'},k));
+ if(r.ok>=2)lsSet(IK,{id,at:Date.now()});
+}
 /* 다른 기기의 기록 적용 */
 function take(o,ev){
  if(!acct)return;if(!best||o.at>best.at)best={at:o.at,ev};
@@ -754,7 +779,7 @@ function openSync(){
  ready=false;hang(socks);const a=acct,list=socks=RELAYS.map(u=>connect(u,a,take));
  opening=(async()=>{
   const n=await settle(list);if(a!==acct)return;
-  syncOk=n>0;ready=true;paint();
+  syncOk=n>0;ready=true;paint();if(n)idMark(a.id).catch(()=>{});
   if(n){
    /* 뒤처진 서버에 최신본을 채우고, 오래된 기록은 새로 올려 보존한다 */
    if(meta().dirty||!best||Date.now()/1000-best.at>5*86400)await push();
@@ -787,15 +812,16 @@ $('af').onsubmit=async e=>{
  try{
   const a=await derive(id,pw);let got=null;
   list=RELAYS.map(u=>connect(u,a,(o,ev)=>{if(!got||o.at>got.o.at)got={o,ev}}));
-  const n=await settle(list);
-  if(!got&&n<3)return fail('저장 서버에 연결하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.');
+  const[n,idr]=await Promise.all([settle(list),idTaken(id)]);
+  if(!got&&(n<3||up&&!idr.hit&&idr.ok<3))return fail('저장 서버에 연결하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.');
   if(up){
-   if(got)return fail('이미 있는 계정이에요. 로그인 탭에서 들어가 주세요.');
+   if(got||idr.hit)return fail('이미 있는 아이디예요. 내 아이디라면 로그인 탭에서 들어가고, 아니라면 다른 아이디로 만들어 주세요.');
    load();S.mod=Date.now();const at=Math.floor(Date.now()/1000),ev=await seal(a,S,at);
    const good=(await Promise.all(list.map(r=>r.send(ev)))).filter(Boolean).length;
    if(good<2)return fail('계정을 저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.');
    got={o:{at,s:S},ev};
   }else{
+   if(!got&&idr.hit)return fail('비밀번호가 맞지 않아요.');
    if(!got)return fail('아이디나 비밀번호가 맞지 않아요. 처음이라면 계정 만들기를 눌러 주세요.');
    load();
    if((S.trades.length||S.orders.length)&&!await ask('이 기기에 있던 기록 대신 계정에 저장된 기록을 보여드릴게요.\n이 기기의 기록은 로그아웃하면 다시 보여요.'))return say('');
