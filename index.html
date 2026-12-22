@@ -498,6 +498,18 @@ function when(k){
  if(iv==='weeks'){const e=new Date(y,m-1,d+6);return s+' ~ '+f(e)}
  return iv==='days'?s:s+'  '+k.slice(11,16);
 }
+/* 미체결 주문 선: 왼쪽에 종류·가격·수량을 적는다. 화면 밖 가격이면 위나 아래 끝에 화살표로 알려준다 */
+function drawOrders(g,ords,tag,y,w,PH,TP){
+ const used=[];g.font='11.5px "Malgun Gothic",sans-serif';
+ for(const o of[...ords].sort((a,b)=>b.price-a.price)){
+  const buy=o.side==='buy',stop=!buy&&o.dir<0,col=stop?'#7c3aed':buy?'#b91c1c':'#0f766e',Y=y(o.price),up=Y<TP-6,dn=Y>PH;
+  if(!up&&!dn)tag(o.price,col);
+  const s=(up?'▲ ':dn?'▼ ':'')+(stop?'손절':buy?(o.dir?'예약 매수':'매수'):o.dir?'익절':'매도')+' '+pf(o.price)+' · '+nf(o.left,o.left>=100?0:4)+'개',tw=g.measureText(s).width+12,ly=up?TP+2:dn?PH-10:Y;
+  let bx=8;while(used.some(u=>Math.abs(u.y-ly)<19&&bx<u.r+4&&bx+tw>u.x)&&bx+tw<w)bx=Math.max(...used.filter(u=>Math.abs(u.y-ly)<19).map(u=>u.r))+5;
+  used.push({y:ly,x:bx,r:bx+tw});g.fillStyle=col;g.fillRect(bx,ly-9,tw,18);g.fillStyle='#fff';g.textAlign='left';g.fillText(s,bx+6,ly);
+ }
+ g.font='12px "Malgun Gothic",sans-serif';
+}
 function drawChart(){
  const W=cv.clientWidth,H=cv.clientHeight;if(!W)return;const dp=devicePixelRatio||1;
  if(cv.width!==Math.round(W*dp)||cv.height!==Math.round(H*dp)){cv.width=Math.round(W*dp);cv.height=Math.round(H*dp)}
@@ -505,7 +517,10 @@ function drawChart(){
  if(!candles.length){g.fillStyle='#6b7280';g.textAlign='center';g.fillText('차트를 불러오는 중이에요',W/2,H/2);return}
  const R=82,B=24,VH=(H-B)*.18,PH=H-B-VH-14,w=W-R,end=candles.length-Math.round(off),beg=Math.max(0,end-view),d=candles.slice(beg,end),bw=w/view;
  if(!d.length)return;
- let lo=Math.min(...d.map(c=>c.l)),hi=Math.max(...d.map(c=>c.h));const pad=(hi-lo||hi*.01)*.08;lo-=pad;hi+=pad;
+ let lo=Math.min(...d.map(c=>c.l)),hi=Math.max(...d.map(c=>c.h));
+ /* 걸어 둔 주문이 화면 근처에 있으면 보이도록 가격 범위를 넓힌다 */
+ const ords=S.orders.filter(o=>o.m===cur),span0=hi-lo||hi*.01,lo0=lo,hi0=hi;for(const o of ords){if(o.price>hi0&&o.price<=hi0+span0*.6)hi=Math.max(hi,o.price);if(o.price<lo0&&o.price>=lo0-span0*.6)lo=Math.min(lo,o.price)}
+ const pad=(hi-lo||hi*.01)*.08;lo-=pad;hi+=pad;
  const TP=W>620?34:52,y=p=>TP+(hi-p)/(hi-lo)*(PH-TP),mv=Math.max(...d.map(c=>c.v))||1,x=i=>w-(d.length-i-.5)*bw;
  g.lineWidth=1;g.textAlign='left';
  const raw=(hi-lo)/6,mag=10**Math.floor(Math.log10(raw)),st=Math.max([1,2,5,10].find(k=>k*mag>=raw*.999)*mag,10**-digits(hi));
@@ -517,6 +532,7 @@ function drawChart(){
  {g.font='11px "Malgun Gothic",sans-serif';const mark=(k,t,col,dy)=>{let j=0;d.forEach((c,i)=>{if(k==='h'?c.h>d[j].h:c.l<d[j].l)j=i});const s=t+' '+pf(d[j][k]),tw=g.measureText(s).width,X=Math.max(tw/2+4,Math.min(w-tw/2-4,x(j)));g.fillStyle=col;g.textAlign='center';g.fillText(s,X,y(d[j][k])+dy)};mark('h','최고','#e02f35',-8);mark('l','최저','#1763d6',9);g.font='12px "Malgun Gothic",sans-serif'}
  geo={w,TP,PH,hi,lo,bw,beg,len:d.length};
  const tag=(p,col)=>{const Y=y(p);if(Y<0||Y>PH+10)return;g.setLineDash([3,3]);g.strokeStyle=col;g.beginPath();g.moveTo(0,Y);g.lineTo(w,Y);g.stroke();g.setLineDash([]);g.fillStyle=col;g.fillRect(w,Y-10,R,20);g.fillStyle='#fff';g.textAlign='left';g.fillText(pf(p),w+7,Y)};
+ drawOrders(g,ords,tag,y,w,PH,TP);
  const h=S.hold[cur];if(h)tag(h.c/h.q,'#f37321');
  const L=candles[candles.length-1];tag(L.c,L.c>=L.o?'#e02f35':'#1763d6');
  let info=d[d.length-1];
@@ -703,7 +719,7 @@ function values(){
  $('sum').innerHTML='<div><span>총 보유 자산</span><b>'+won(tot)+'</b><span class="'+cls(all)+'">시작 금액 대비 '+sg(all)+won(all)+' ('+pc(all/S.start)+')</span></div><div><span>보유 원화</span><b>'+won(S.cash)+'</b><span>주문 가능 '+won(freeCash())+'</span></div><div><span>코인 평가 금액</span><b>'+won(ev)+'</b><span>매수 금액 '+won(cost)+'</span></div><div><span>평가 손익</span><b class="'+cls(un)+'">'+sg(un)+won(un)+'</b><span>'+(cost?pc(un/cost):'0.00%')+'</span></div>';
  $('holds').innerHTML=table(['코인','보유 수량','매수 평균가','현재가','매수 금액','평가 금액','평가 손익','수익률',''],rows,'보유한 코인이 없어요. 거래소에서 첫 매수를 해보세요.');
 }
-function account(){drawHist();$('aopen').innerHTML=openT();$('adone').innerHTML=doneT(300);$('sfee').value=String(S.fee);values();calc();drawList()}
+function account(){drawHist();$('aopen').innerHTML=openT();$('adone').innerHTML=doneT(300);$('sfee').value=String(S.fee);values();calc();drawList();drawChart()}
 document.addEventListener('click',e=>{const x=e.target.closest('[data-x]'),g=e.target.closest('[data-go]'),sl=e.target.closest('[data-sell]');
  if(sl){pick(sl.dataset.sell);all('#sides button')[1].click();$('form').scrollIntoView({block:'nearest'})}
  if(x){load();S.orders=S.orders.filter(o=>o.id!==+x.dataset.x);save();account();toast('주문을 취소했어요.')}
@@ -944,7 +960,7 @@ $('oout').onclick=async()=>{
 };
 {const a=lsGet(AK);if(a&&a.id&&a.sk&&a.ek){acct=a;lastSig=sig()}paint()}
 /* 새 버전이 올라오면 브라우저가 기억한 예전 화면 대신 새 화면을 연다. 입력 중이면 건드리지 않는다 */
-const VER='ef5b4a6aa1';
+const VER='a395744aff';
 async function checkVer(){
  try{const v=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();
   if(!/^[0-9a-f]{10}$/.test(v)||v===VER||new URLSearchParams(location.search).get('v')===v)return;
