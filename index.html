@@ -239,12 +239,12 @@ async function get(p){const c=new AbortController(),t=setTimeout(()=>c.abort(),9
 const reserve=o=>o.side==='buy'?o.left*o.price*(1+o.fee):0;
 const freeCash=()=>Math.max(0,Math.floor(S.cash-S.orders.reduce((a,o)=>a+reserve(o),0)+1e-6));
 const freeQty=m=>Math.max(0,r8((S.hold[m]?.q||0)-S.orders.reduce((a,o)=>a+(o.m===m&&o.side==='sell'?o.left:0),0)));
-function fill(m,sd,q,price,rate,how,t){
+function fill(m,sd,q,price,rate,how,t,oid){
  q=r8(q);const amt=q*price,fee=amt*rate,h=S.hold[m]||{q:0,c:0};let pl=null;
  if(sd==='buy'){S.cash-=amt+fee;h.q=r8(h.q+q);h.c+=amt}
  else{const cost=h.c*Math.min(1,q/h.q);pl=amt-fee-cost;S.cash+=amt-fee;h.q=r8(h.q-q);h.c-=cost}
  if(h.q<=0)delete S.hold[m];else S.hold[m]=h;
- S.trades.unshift({t,m,side:sd,q,price,amt,fee,pl,how});if(S.trades.length>3000)S.trades.length=3000;
+ S.trades.unshift({t,m,side:sd,q,price,amt,fee,pl,how,...(oid?{o:oid}:{})});if(S.trades.length>3000)S.trades.length=3000;
 }
 /* 호가를 위에서부터 소진. 반환: {q,amt} */
 function walk(units,sd,{qty=Infinity,cash=Infinity,limit=null}){
@@ -289,16 +289,16 @@ async function submit(){
   if(cd==='fok'&&w.q<q0-1e-8)return say('전부 바로 체결할 물량이 없어 주문하지 않았어요. (FOK)',1);
   if(cd==='post'&&w.q)return say('바로 체결되는 가격이라 주문하지 않았어요. (Post Only)',1);
   if(cd==='ioc'&&!w.q)return say('바로 체결할 물량이 없어 취소됐어요. (IOC)',1);
-  if(w.q)fill(m,sd,w.q,w.amt/w.q,rate,'지정가',now);
+  const oid=S.id++;if(w.q)fill(m,sd,w.q,w.amt/w.q,rate,'지정가',now,oid);
   const left=r8(q0-w.q);
   if(left>1e-8&&cd==='ioc')say(qf(w.q)+'개만 체결되고 나머지 '+qf(left)+'개는 취소됐어요. (IOC)');
-  else if(left>1e-8){S.orders.unshift({id:S.id++,t:now,m,side:sd,price:p,q:q0,left,fee:rate,since:T[m]?.trade_timestamp||0});
+  else if(left>1e-8){S.orders.unshift({id:oid,t:now,m,side:sd,price:p,q:q0,left,fee:rate,since:T[m]?.trade_timestamp||0});
    say((w.q?qf(w.q)+'개는 바로 체결되고 ':'')+'나머지 '+qf(left)+'개는 '+pf(p)+'원에 대기 중이에요.')}
   else say(nm+' '+qf(w.q)+'개를 평균 '+pf(w.amt/w.q)+'원에 '+(sd==='buy'?'매수':'매도')+'했어요.');
  }
  S.seen=now;save();setH(S.orders[0]?.t===now?'open':'done');$('iq').value=$('it').value='';calc();account();
 }
-function done(o,t){fill(o.m,o.side,o.left,o.price,o.fee,'지정가',t);S.orders=S.orders.filter(x=>x.id!==o.id);if(htab==='open'&&!S.orders.length)setH('done');toast((names[o.m]?.k||symOf(o.m))+' '+(o.side==='buy'?'매수':'매도')+' 주문이 '+pf(o.price)+'원에 체결됐어요.')}
+function done(o,t){fill(o.m,o.side,o.left,o.price,o.fee,'지정가',t,o.id);S.orders=S.orders.filter(x=>x.id!==o.id);if(htab==='open'&&!S.orders.length)setH('done');toast((names[o.m]?.k||symOf(o.m))+' '+(o.side==='buy'?'매수':'매도')+' 주문이 '+pf(o.price)+'원에 체결됐어요.')}
 const hit=(o,lo,hi)=>o.side==='buy'?lo<=o.price:hi>=o.price;
 function match(){
  if(!caught)return;load();let n=0;
@@ -467,17 +467,23 @@ const nm=m=>'<b>'+esc(names[m]?.k||symOf(m))+'</b> <span class="sub">'+esc(symOf
 const sd=s=>'<span class="'+(s==='buy'?'up':'down')+'">'+(s==='buy'?'매수':'매도')+'</span>';
 const table=(h,rows,none)=>rows.length?'<table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>':'<div class="empty">'+none+'</div>';
 const openT=()=>table(['시간','코인','구분','주문 가격','주문 수량','미체결 수량',''],S.orders.map(o=>[tm(o.t),nm(o.m),sd(o.side),pf(o.price),qf(o.q),qf(o.left),'<button class="btn" data-x="'+Number(o.id)+'">취소</button>']),'대기 중인 주문이 없어요.');
-const doneT=n=>table(['시간','코인','구분','평가 손익','실현 손익','체결 가격','수량','금액','수수료','방식'],((l)=>S.trades.slice(0,n).map((t,i)=>[tm(t.t),nm(t.m),sd(t.side),'<span data-e="'+i+'">'+evT(t,l[i])+'</span>',t.pl==null?'-':'<span class="'+cls(t.pl)+'">'+sg(t.pl)+won(t.pl)+'</span>',pf(t.price),qf(t.q),won(t.amt),won(t.fee),esc(t.how)]))(lots(n)),'아직 체결된 주문이 없어요.');
-function drawHist(){const c=all('#htabs i');c[0].textContent=S.orders.length||'';c[1].textContent=S.trades.length?nf(S.trades.length):'';$('hbody').innerHTML=htab==='open'?openT():htab==='done'?doneT(30):table(['시간','체결 가격','수량','금액'],ticks.map(t=>[tm(t.timestamp).slice(6),'<span class="'+(t.ask_bid==='BID'?'up':'down')+'">'+pf(t.trade_price)+'</span>',nf(t.trade_volume,8),won(t.trade_price*t.trade_volume)]),'체결 정보를 기다리는 중이에요.')}
-/* 매수 건별로 아직 들고 있는 수량(매도하면 모든 매수분이 같은 비율로 줄어든다고 봄) */
-function lots(n){
- const q={},f={},o=[];
- for(let i=0;i<Math.min(n,S.trades.length);i++){const t=S.trades[i],m=t.m;if(!(m in q)){q[m]=S.hold[m]?.q||0;f[m]=1}
-  if(t.side==='sell'){const b=q[m]+t.q;f[m]*=b>0?q[m]/b:0;q[m]=b}else{o[i]=t.q*f[m];q[m]=Math.max(0,q[m]-t.q)}}
- return o;
+const doneT=n=>table(['시간','코인','구분','평가 손익','실현 손익','체결 가격','수량','금액','수수료','방식'],rows().slice(0,n).map((t,i)=>[tm(t.t),nm(t.m),sd(t.side),'<span data-e="'+i+'">'+evT(t)+'</span>',t.pl==null?'-':'<span class="'+cls(t.pl)+'">'+sg(t.pl)+won(t.pl)+'</span>',pf(t.amt/t.q),qf(t.q),won(t.amt),won(t.fee),esc(t.how)]),'아직 체결된 주문이 없어요.');
+function drawHist(){const c=all('#htabs i');c[0].textContent=S.orders.length||'';const n=rows().length;c[1].textContent=n?nf(n):'';$('hbody').innerHTML=htab==='open'?openT():htab==='done'?doneT(30):table(['시간','체결 가격','수량','금액'],ticks.map(t=>[tm(t.timestamp).slice(6),'<span class="'+(t.ask_bid==='BID'?'up':'down')+'">'+pf(t.trade_price)+'</span>',nf(t.trade_volume,8),won(t.trade_price*t.trade_volume)]),'체결 정보를 기다리는 중이에요.')}
+/* 같은 주문이 나눠 체결되면 한 줄로 합친다. 매수분은 아직 들고 있는 수량(left)도 구한다
+   (매도하면 모든 매수분이 같은 비율로 줄어든다고 봄). 주문 번호가 없는 예전 기록은 같은 가격의 지정가가 10분 안에 이어지면 합친다. */
+function rows(){
+ const q={},f={},out=[],by=new Map(),last={};
+ for(const t of S.trades){const m=t.m;let left=0;if(!(m in q)){q[m]=S.hold[m]?.q||0;f[m]=1}
+  if(t.side==='sell'){const b=q[m]+t.q;f[m]*=b>0?q[m]/b:0;q[m]=b}else{left=t.q*f[m];q[m]=Math.max(0,q[m]-t.q)}
+  let g=t.o?by.get(t.o):null;const l=last[m];
+  if(!t.o&&l&&t.how==='지정가'&&l.how===t.how&&l.side===t.side&&Math.abs(l.lp/t.price-1)<1e-9&&l.lt-t.t<6e5)g=l;
+  if(!g){g={t:t.t,m,side:t.side,how:t.how,q:0,amt:0,fee:0,pl:null,left:0,cost:0};out.push(g)}
+  if(t.o)by.set(t.o,g);
+  g.q=r8(g.q+t.q);g.amt+=t.amt;g.fee+=t.fee;if(t.pl!=null)g.pl=(g.pl||0)+t.pl;g.left+=left;g.cost+=left*t.price;g.lp=t.price;g.lt=t.t;last[m]=g}
+ return out;
 }
-const evT=(t,left)=>{if(t.side!=='buy')return'-';if(!(left>1e-8))return'<span class="sub">매도 완료</span>';const p=T[t.m]?.trade_price;if(!p)return'-';const g=left*(p-t.price);return'<span class="'+cls(Math.round(g))+'">'+sg(Math.round(g))+won(g)+' ('+pc(p/t.price-1)+')</span>'};
-function paintEv(){const c=all('[data-e]').filter(e=>e.offsetParent);if(!c.length)return;const l=lots(300);for(const e of c){const i=+e.dataset.e,t=S.trades[i];if(t){const s=evT(t,l[i]);if(e.innerHTML!==s)e.innerHTML=s}}}
+const evT=g=>{if(g.side!=='buy')return'-';if(!(g.left>1e-8))return'<span class="sub">매도 완료</span>';const p=T[g.m]?.trade_price;if(!p)return'-';const v=g.left*p-g.cost;return'<span class="'+cls(Math.round(v))+'">'+sg(Math.round(v))+won(v)+' ('+pc(v/g.cost)+')</span>'};
+function paintEv(){const c=all('[data-e]').filter(e=>e.offsetParent);if(!c.length)return;const l=rows();for(const e of c){const g=l[+e.dataset.e];if(g){const s=evT(g);if(e.innerHTML!==s)e.innerHTML=s}}}
 function paintTop(){
  if(!okAt)return;let v=S.cash;for(const m in S.hold)v+=T[m]?S.hold[m].q*T[m].trade_price:S.hold[m].c;
  const g=v-S.start;$('top').hidden=false;$('tt').textContent=won(v);$('tp').textContent=sg(Math.round(g))+won(g)+' ('+pc(g/S.start)+')';$('tp').className=cls(Math.round(g));
