@@ -70,6 +70,7 @@ main{max-width:1680px;margin:auto;padding:10px}
 .kind button{flex:1;border:1px solid var(--line);border-radius:6px;padding:8px;color:var(--sub);font-weight:700}
 .kind button.on{border-color:var(--ink);color:var(--ink)}
 @media(max-width:560px){th,td{padding-left:8px!important;padding-right:8px!important}}
+.by{display:flex;background:var(--soft);border-radius:6px;padding:3px;margin-top:10px}.by button{flex:1;padding:6px;border-radius:4px;font-size:13px;font-weight:700;color:var(--sub)}.by button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px #0002}#conv{margin:-2px 2px 8px;font-size:12.5px;text-align:right;min-height:18px}
 .cond{display:grid;grid-template-columns:repeat(3,auto) 1.4fr;gap:4px;margin:-4px 0 10px}.cond button{padding:6px 2px;border-radius:5px;font-size:12.5px;color:var(--sub);background:var(--soft);white-space:nowrap}.cond button.on{background:#fff3ea;color:#b4500b;font-weight:700}
 .kv{display:flex;justify-content:space-between;gap:10px;margin:7px 0;font-size:13px}
 .kv span{color:var(--sub)}
@@ -147,9 +148,11 @@ dialog p{margin:0 0 18px;white-space:pre-line}dialog div{display:flex;gap:8px;ju
    <div class="cond" id="conds" role="group" aria-label="주문 조건"><button type="button" data-c="gtc" class="on" title="남은 수량은 계속 대기해요">보통</button><button type="button" data-c="ioc" title="바로 체결되는 만큼만 사고팔고 나머지는 취소해요">IOC</button><button type="button" data-c="fok" title="전부 바로 체결되지 않으면 주문하지 않아요">FOK</button><button type="button" data-c="post" title="바로 체결될 가격이면 주문하지 않아요">Post Only</button></div>
    <div class="kv"><span>주문 가능</span><b id="avail">-</b></div>
    <div class="in" id="wp"><label for="ip">가격</label><input id="ip" inputmode="decimal" autocomplete="off"><button type="button" id="pm" aria-label="가격 내리기">−</button><button type="button" id="pp" aria-label="가격 올리기">+</button></div>
+   <div class="by" id="bys" role="group" aria-label="주문 단위"><button type="button" data-b="won">금액으로</button><button type="button" data-b="qty">수량으로</button></div>
    <div class="in" id="wq"><label for="iq">수량</label><input id="iq" inputmode="decimal" autocomplete="off"><em id="sym"></em></div>
+   <div class="in" id="wt"><label for="it">금액</label><input id="it" inputmode="numeric" autocomplete="off" placeholder="최소 5,000"><em>원</em></div>
+   <p id="conv" class="sub"></p>
    <div class="pct" id="pct"><button type="button">10%</button><button type="button">25%</button><button type="button">50%</button><button type="button">100%</button></div>
-   <div class="in" id="wt"><label for="it">총액</label><input id="it" inputmode="numeric" autocomplete="off"><em>원</em></div>
    <div class="kv"><span>예상 수수료 <span id="fr"></span></span><b id="fee">0원</b></div>
    <div class="kv"><span id="tl">총 필요 금액</span><b id="tot">0원</b></div>
    <button id="go">매수</button>
@@ -227,7 +230,7 @@ addEventListener('storage',e=>{if(e.key===KEY){load();lastSig=sig();account()}})
 
 /* ---------- 상태 ---------- */
 let okAt=0,names={},T={},cur='KRW-BTC',book=null,ticks=[],side='buy',kind='limit',tab='all',sort='vol',dir=-1,htab='open',iv='minutes/1',page='trade',down=false,step=1000;
-let cond='gtc',candles=[],view=80,off=0,hover=null,noMore=false,busy=false;
+let cond='gtc',by='won',picked=null,candles=[],view=80,off=0,hover=null,noMore=false,busy=false;
 const ivs=[['minutes/1','1분'],['minutes/5','5분'],['minutes/10','10분'],['minutes/15','15분'],['minutes/30','30분'],['minutes/60','1시간'],['minutes/240','4시간'],['days','일'],['weeks','주'],['months','월']];
 addEventListener('pointerdown',()=>down=true,true);for(const e of['pointerup','pointercancel'])addEventListener(e,()=>setTimeout(()=>down=false),true);
 
@@ -239,10 +242,12 @@ async function get(p){const c=new AbortController(),t=setTimeout(()=>c.abort(),9
 const reserve=o=>o.side==='buy'?o.left*o.price*(1+o.fee):0;
 const freeCash=()=>Math.max(0,Math.floor(S.cash-S.orders.reduce((a,o)=>a+reserve(o),0)+1e-6));
 const freeQty=m=>Math.max(0,r8((S.hold[m]?.q||0)-S.orders.reduce((a,o)=>a+(o.m===m&&o.side==='sell'?o.left:0),0)));
+/* 들고 있는 수량을 살 때 낸 수수료. 예전 기록에는 없어서 체결 내역으로 계산한다 */
+const buyFee=m=>{const h=S.hold[m];return !h?0:h.f!=null?h.f:rows().reduce((a,g)=>a+(g.m===m?g.lf:0),0)};
 function fill(m,sd,q,price,rate,how,t,oid){
- q=r8(q);const amt=q*price,fee=amt*rate,h=S.hold[m]||{q:0,c:0};let pl=null;
- if(sd==='buy'){S.cash-=amt+fee;h.q=r8(h.q+q);h.c+=amt}
- else{const cost=h.c*Math.min(1,q/h.q);pl=amt-fee-cost;S.cash+=amt-fee;h.q=r8(h.q-q);h.c-=cost}
+ q=r8(q);const amt=q*price,fee=amt*rate,h=S.hold[m]||{q:0,c:0,f:0};let pl=null;h.f=buyFee(m);
+ if(sd==='buy'){S.cash-=amt+fee;h.q=r8(h.q+q);h.c+=amt;h.f+=fee}
+ else{const part=Math.min(1,q/h.q),cost=h.c*part,bf=h.f*part;pl=amt-fee-cost-bf;h.f-=bf;S.cash+=amt-fee;h.q=r8(h.q-q);h.c-=cost}
  if(h.q<=0)delete S.hold[m];else S.hold[m]=h;
  S.trades.unshift({t,m,side:sd,q,price,amt,fee,pl,how,...(oid?{o:oid}:{})});if(S.trades.length>3000)S.trades.length=3000;
 }
@@ -259,7 +264,7 @@ function walk(units,sd,{qty=Infinity,cash=Infinity,limit=null}){
  q=f8(q);return{q,amt};
 }
 async function submit(){
- const m=cur,sd=side,k=kind,cd=cond,p=num($('ip').value),q0=f8(num($('iq').value)),total=num($('it').value);
+ const m=cur,sd=side,k=kind,cd=cond,p=num($('ip').value),q0=f8(num($('iq').value)),total=num($('it').value),wonMode=picked?!!picked.t:by==='won';
  const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'up':''};
  await fresh1();
  let ob;try{ob=(await get('orderbook?markets='+m))[0].orderbook_units}catch(e){return say('호가를 받지 못해 주문하지 않았어요. 잠시 뒤 다시 눌러 주세요.',1)}
@@ -267,9 +272,22 @@ async function submit(){
  if(k==='market'){
   let w;
   if(sd==='buy'){
+   if(wonMode){
+    if(!total)return say('매수할 금액을 입력해 주세요.',1);
+    if(total<MIN)return say('최소 주문 금액은 5,000원이에요.',1);
+    if(total*(1+rate)>freeCash()+1)return say('주문 가능 금액이 부족해요. 수수료까지 포함해 확인해 주세요.',1);
+    w=walk(ob,'buy',{cash:total});
+   }else{
+    if(!q0)return say('매수할 수량을 입력해 주세요.',1);
+    w=walk(ob,'buy',{qty:q0});
+    if(q0*(ob[0]?.ask_price||0)<MIN)return say('최소 주문 금액은 5,000원이에요.',1);
+    if(w.amt*(1+rate)>freeCash()+1)return say('주문 가능 금액이 부족해요. 수수료까지 포함해 확인해 주세요.',1);
+   }
+  }else if(wonMode){
+   if(!total)return say('매도할 금액을 입력해 주세요.',1);
    if(total<MIN)return say('최소 주문 금액은 5,000원이에요.',1);
-   if(total*(1+rate)>freeCash()+1)return say('주문 가능 금액이 부족해요. 수수료까지 포함해 확인해 주세요.',1);
-   w=walk(ob,'buy',{cash:total});
+   w=walk(ob,'sell',{cash:total});
+   if(w.q>freeQty(m)+1e-8)return say('가진 코인보다 큰 금액이에요. 전부 팔려면 100%를 눌러 주세요.',1);
   }else{
    if(!q0)return say('매도할 수량을 입력해 주세요.',1);
    if(q0>freeQty(m))return say('주문 가능 수량이 부족해요.',1);
@@ -278,10 +296,10 @@ async function submit(){
   }
   if(!w.q)return say('지금 체결할 호가가 없어요.',1);
   const avg=w.amt/w.q;fill(m,sd,w.q,avg,rate,'시장가',now);
-  const part=sd==='buy'?w.amt<total-Math.max(5,avg*2e-8):w.q<q0-1e-8;
+  const part=wonMode?w.amt<total-Math.max(5,avg*2e-8):w.q<q0-1e-8;
   say(nm+' '+qf(w.q)+'개를 평균 '+pf(avg)+'원에 '+(sd==='buy'?'매수':'매도')+'했어요.'+(part?' 호가 물량이 모자라 일부만 체결됐어요.':''));
  }else{
-  if(!p)return say('가격을 입력해 주세요.',1);if(!q0)return say('수량을 입력해 주세요.',1);
+  if(!p)return say('가격을 입력해 주세요.',1);if(!q0)return say((by==='won'?'금액을':'수량을')+' 입력해 주세요.',1);
   if(p*q0<MIN)return say('최소 주문 금액은 5,000원이에요.',1);
   if(sd==='buy'&&p*q0*(1+rate)>freeCash()+1)return say('주문 가능 금액이 부족해요. 수수료까지 포함해 확인해 주세요.',1);
   if(sd==='sell'&&q0>freeQty(m))return say('주문 가능 수량이 부족해요.',1);
@@ -296,7 +314,7 @@ async function submit(){
    say((w.q?qf(w.q)+'개는 바로 체결되고 ':'')+'나머지 '+qf(left)+'개는 '+pf(p)+'원에 대기 중이에요.')}
   else say(nm+' '+qf(w.q)+'개를 평균 '+pf(w.amt/w.q)+'원에 '+(sd==='buy'?'매수':'매도')+'했어요.');
  }
- S.seen=now;save();setH(S.orders[0]?.t===now?'open':'done');$('iq').value=$('it').value='';calc();account();
+ S.seen=now;save();setH(S.orders[0]?.t===now?'open':'done');picked=null;$('iq').value=$('it').value='';calc();account();
 }
 function done(o,t){fill(o.m,o.side,o.left,o.price,o.fee,'지정가',t,o.id);S.orders=S.orders.filter(x=>x.id!==o.id);if(htab==='open'&&!S.orders.length)setH('done');toast((names[o.m]?.k||symOf(o.m))+' '+(o.side==='buy'?'매수':'매도')+' 주문이 '+pf(o.price)+'원에 체결됐어요.')}
 const hit=(o,lo,hi)=>o.side==='buy'?lo<=o.price:hi>=o.price;
@@ -341,7 +359,7 @@ function drawList(){
 function pick(m){
  if(!names[m])return;cur=m;book=null;ticks=[];candles=[];off=0;noMore=false;hover=null;$('list').classList.remove('open');
  $('name').innerHTML=esc(names[m].k)+'<small>'+esc(symOf(m))+'/KRW</small>';$('sym').textContent=symOf(m);
- $('ip').value=T[m]?pf(T[m].trade_price):'';$('iq').value=$('it').value='';$('msg').textContent='';
+ $('ip').value=T[m]?pf(T[m].trade_price):'';picked=null;$('iq').value=$('it').value='';$('msg').textContent='';
  try{localStorage.setItem(KEY+'-last',m)}catch(e){}
  showPage('trade');drawHead();drawBook();drawList();drawChart();calc();account();pollCur();loadCandles();
 }
@@ -438,12 +456,21 @@ const markIv=()=>all('#ivs [data-i]').forEach(b=>b.classList.toggle('on',b.datas
 $('ivs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.n){ind[b.dataset.n]=!ind[b.dataset.n];try{localStorage.setItem(KEY+'-ind',JSON.stringify(ind))}catch(e){}markInd();drawChart();return}iv=b.dataset.i;candles=[];off=0;noMore=false;markIv();drawChart();loadCandles()};
 
 /* ---------- 주문창 ---------- */
+/* picked: % 버튼으로 고른 정확한 수량(q)이나 금액(t). 직접 입력하면 지운다 */
 function calc(src){
- const mk=kind==='market',buy=side==='buy',p=mk?(T[cur]?.trade_price||0):num($('ip').value);
- $('conds').hidden=$('wp').hidden=mk;$('wq').hidden=mk&&buy;$('wt').hidden=mk&&!buy;
- if(!mk){if(src==='t'){const t=num($('it').value);$('iq').value=p&&t?qf(f8(t/p)):''}
-  else if(src){const q=num($('iq').value);$('it').value=p&&q?nf(Math.round(p*q)):''}}
- const amt=mk?(buy?num($('it').value):num($('iq').value)*p):p*num($('iq').value),fee=amt*S.fee;
+ const mk=kind==='market',buy=side==='buy',p=mk?(T[cur]?.trade_price||0):num($('ip').value),won1=by==='won';
+ $('conds').hidden=$('wp').hidden=mk;$('wq').hidden=won1;$('wt').hidden=!won1;
+ const toQ=t=>{$('iq').value=p&&t?qf(f8(t/p)):''},toT=q=>{$('it').value=p&&q?nf(Math.round(p*q)):''};
+ if(src==='t'||src==='q')picked=null;
+ if(src==='t')toQ(num($('it').value));
+ else if(src==='q')toT(num($('iq').value));
+ else if(mk||src==='p'){
+  if(picked?.q){$('iq').value=qf(picked.q);toT(picked.q)}
+  else if(picked?.t){$('it').value=nf(picked.t);toQ(picked.t)}
+  else won1?toQ(num($('it').value)):toT(num($('iq').value));
+ }
+ const amt=mk?num($('it').value):p*num($('iq').value),fee=amt*S.fee,q=num($('iq').value);
+ $('conv').textContent=!amt?'':won1?(mk?'약 ':'')+qf(q)+' '+symOf(cur):(mk?'약 ':'')+won(amt);
  $('fr').textContent='('+nf(S.fee*100,2)+'%)';$('fee').textContent=won(fee);$('tl').textContent=buy?'총 필요 금액':'예상 받을 금액';$('tot').textContent=won(buy?amt+fee:amt-fee);
  $('avail').textContent=buy?won(freeCash()):qf(freeQty(cur))+' '+symOf(cur);
  $('go').textContent=(names[cur]?.k||'')+' '+(buy?'매수':'매도');$('go').className=buy?'':'sell';
@@ -453,10 +480,13 @@ for(const[i,s]of[['ip','p'],['iq','q'],['it','t']])$(i).oninput=()=>{comma($(i))
 const nudge=d=>{const p=num($('ip').value)||T[cur]?.trade_price||0;$('ip').value=nf(Math.max(step,Number((p+d*step).toPrecision(12))),8);calc('p')};
 $('pm').onclick=()=>nudge(-1);$('pp').onclick=()=>nudge(1);
 $('pct').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=parseInt(b.textContent)/100;
- if(side==='sell'){$('iq').value=qf(f8(freeQty(cur)*r));calc('q')}
- else{const t=Math.floor(freeCash()*r/(1+S.fee));if(kind==='market'){$('it').value=nf(t);calc()}else{const p=num($('ip').value);if(p){$('iq').value=qf(f8(t/p));calc('q')}}}};
-$('sides').onclick=e=>{const b=e.target.closest('button');if(!b)return;side=b.dataset.side;all('#sides button').forEach(x=>x.classList.toggle('on',x===b));$('iq').value=$('it').value='';$('msg').textContent='';calc()};
-$('kinds').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;all('#kinds button').forEach(x=>x.classList.toggle('on',x===b));$('iq').value=$('it').value='';calc()};
+ if(side==='sell'){picked={q:f8(freeQty(cur)*r)};calc('p')}
+ else{const t=Math.floor(freeCash()*r/(1+S.fee));picked={t};calc('p')}};
+$('sides').onclick=e=>{const b=e.target.closest('button');if(!b)return;side=b.dataset.side;all('#sides button').forEach(x=>x.classList.toggle('on',x===b));picked=null;$('iq').value=$('it').value='';$('msg').textContent='';calc()};
+$('kinds').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;picked=null;all('#kinds button').forEach(x=>x.classList.toggle('on',x===b));$('iq').value=$('it').value='';calc()};
+try{by=localStorage.getItem(KEY+'-by')==='qty'?'qty':'won'}catch(e){}
+const markBy=()=>all('#bys button').forEach(x=>{x.classList.toggle('on',x.dataset.b===by);x.setAttribute('aria-pressed',x.dataset.b===by)});markBy();
+$('bys').onclick=e=>{const b=e.target.closest('button');if(!b)return;by=b.dataset.b;try{localStorage.setItem(KEY+'-by',by)}catch(e){}markBy();calc()};
 const condT={gtc:'',ioc:'IOC: 바로 체결되는 만큼만 거래하고 나머지는 취소해요.',fok:'FOK: 전부 바로 체결되지 않으면 주문하지 않아요.',post:'Post Only: 바로 체결될 가격이면 주문하지 않아요.'};
 $('conds').onclick=e=>{const b=e.target.closest('button');if(!b)return;cond=b.dataset.c;all('#conds button').forEach(x=>x.classList.toggle('on',x===b));$('msg').className='sub';$('msg').textContent=condT[cond]};
 $('of').onsubmit=async e=>{e.preventDefault();if($('go').disabled)return;$('go').disabled=true;try{await submit()}finally{$('go').disabled=false}};
@@ -477,12 +507,12 @@ function rows(){
   if(t.side==='sell'){const b=q[m]+t.q;f[m]*=b>0?q[m]/b:0;q[m]=b}else{left=t.q*f[m];q[m]=Math.max(0,q[m]-t.q)}
   let g=t.o?by.get(t.o):null;const l=last[m];
   if(!t.o&&l&&t.how==='지정가'&&l.how===t.how&&l.side===t.side&&Math.abs(l.lp/t.price-1)<1e-9&&l.lt-t.t<6e5)g=l;
-  if(!g){g={t:t.t,m,side:t.side,how:t.how,q:0,amt:0,fee:0,pl:null,left:0,cost:0};out.push(g)}
+  if(!g){g={t:t.t,m,side:t.side,how:t.how,q:0,amt:0,fee:0,pl:null,left:0,cost:0,lf:0};out.push(g)}
   if(t.o)by.set(t.o,g);
-  g.q=r8(g.q+t.q);g.amt+=t.amt;g.fee+=t.fee;if(t.pl!=null)g.pl=(g.pl||0)+t.pl;g.left+=left;g.cost+=left*t.price;g.lp=t.price;g.lt=t.t;last[m]=g}
+  g.q=r8(g.q+t.q);g.amt+=t.amt;g.fee+=t.fee;if(t.pl!=null)g.pl=(g.pl||0)+t.pl;g.left+=left;g.cost+=left*t.price;g.lf+=t.q>0?left/t.q*t.fee:0;g.lp=t.price;g.lt=t.t;last[m]=g}
  return out;
 }
-const evT=g=>{if(g.side!=='buy')return'-';if(!(g.left>1e-8))return'<span class="sub">매도 완료</span>';const p=T[g.m]?.trade_price;if(!p)return'-';const v=g.left*p-g.cost;return'<span class="'+cls(Math.round(v))+'">'+sg(Math.round(v))+won(v)+' ('+pc(v/g.cost)+')</span>'};
+const evT=g=>{if(g.side!=='buy')return'-';if(!(g.left>1e-8))return'<span class="sub">매도 완료</span>';const p=T[g.m]?.trade_price;if(!p)return'-';const v=g.left*p-g.cost-g.lf;return'<span class="'+cls(Math.round(v))+'">'+sg(Math.round(v))+won(v)+' ('+pc(v/g.cost)+')</span>'};
 function paintEv(){const c=all('[data-e]').filter(e=>e.offsetParent);if(!c.length)return;const l=rows();for(const e of c){const g=l[+e.dataset.e];if(g){const s=evT(g);if(e.innerHTML!==s)e.innerHTML=s}}}
 function paintTop(){
  if(!okAt)return;let v=S.cash;for(const m in S.hold)v+=T[m]?S.hold[m].q*T[m].trade_price:S.hold[m].c;
@@ -492,11 +522,11 @@ $('top').onclick=()=>showPage('asset');
 function values(){
  const h=S.hold[cur],p=T[cur]?.trade_price;
  $('hq').textContent=h?qf(h.q):'-';$('ha').textContent=h?pf(h.c/h.q)+'원':'-';
- const g=h&&p?h.q*p-h.c:0;$('hp').textContent=h&&p?sg(g)+won(g)+' ('+pc(g/h.c)+')':'-';$('hp').className=cls(g);
+ const g=h&&p?h.q*p-h.c-buyFee(cur):0;$('hp').textContent=h&&p?sg(g)+won(g)+' ('+pc(g/h.c)+')':'-';$('hp').className=cls(g);
  paintTop();paintEv();
  if(page!=='asset'||down)return;
- let ev=0,cost=0;const rows=Object.entries(S.hold).map(([m,h])=>{const p=T[m]?.trade_price,v=p?h.q*p:h.c,g=v-h.c;ev+=v;cost+=h.c;return[v,[nm(m),qf(h.q),pf(h.c/h.q),p?pf(p):'-',won(h.c),won(v),'<span class="'+cls(g)+'">'+sg(g)+won(g)+'</span>','<span class="'+cls(g)+'">'+pc(g/h.c)+'</span>','<button class="btn" data-go="'+esc(m)+'">거래</button>']]}).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
- const tot=S.cash+ev,all=tot-S.start,un=ev-cost;
+ let ev=0,cost=0,un=0;const rows=Object.entries(S.hold).map(([m,h])=>{const p=T[m]?.trade_price,v=p?h.q*p:h.c,g=v-h.c-buyFee(m);un+=g;ev+=v;cost+=h.c;return[v,[nm(m),qf(h.q),pf(h.c/h.q),p?pf(p):'-',won(h.c),won(v),'<span class="'+cls(g)+'">'+sg(g)+won(g)+'</span>','<span class="'+cls(g)+'">'+pc(g/h.c)+'</span>','<button class="btn" data-go="'+esc(m)+'">거래</button>']]}).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+ const tot=S.cash+ev,all=tot-S.start;
  $('sum').innerHTML='<div><span>총 보유 자산</span><b>'+won(tot)+'</b><span class="'+cls(all)+'">시작 금액 대비 '+sg(all)+won(all)+' ('+pc(all/S.start)+')</span></div><div><span>보유 원화</span><b>'+won(S.cash)+'</b><span>주문 가능 '+won(freeCash())+'</span></div><div><span>코인 평가 금액</span><b>'+won(ev)+'</b><span>매수 금액 '+won(cost)+'</span></div><div><span>평가 손익</span><b class="'+cls(un)+'">'+sg(un)+won(un)+'</b><span>'+(cost?pc(un/cost):'0.00%')+'</span></div>';
  $('holds').innerHTML=table(['코인','보유 수량','매수 평균가','현재가','매수 금액','평가 금액','평가 손익','수익률',''],rows,'보유한 코인이 없어요. 거래소에서 첫 매수를 해보세요.');
 }
