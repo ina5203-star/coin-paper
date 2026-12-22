@@ -74,7 +74,7 @@ main{max-width:1680px;margin:auto;padding:10px}
 .kind button{flex:1;border:1px solid var(--line);border-radius:6px;padding:8px;color:var(--sub);font-weight:700}
 .kind button.on{border-color:var(--ink);color:var(--ink)}
 @media(max-width:560px){th,td{padding-left:8px!important;padding-right:8px!important}}
-#rsay{margin:0 0 10px;padding:9px 11px;border-radius:6px;background:#fff6ef;color:#8a3d0c;font-size:13px;font-weight:700}#rpct{margin-top:8px}#rpct .on{border-color:var(--ink);font-weight:700}
+#rsay{margin:0 0 10px;padding:9px 11px;border-radius:6px;background:#fff6ef;color:#8a3d0c;font-size:13px;font-weight:700}#rexp{margin:-4px 2px 10px;font-size:12.5px}#rexp:empty{display:none}#rpct{margin-top:8px}#rpct .on{border-color:var(--ink);font-weight:700}
 .by{display:flex;background:var(--soft);border-radius:6px;padding:3px;margin-top:10px}.by button{flex:1;padding:6px;border-radius:4px;font-size:13px;font-weight:700;color:var(--sub)}.by button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px #0002}#conv{margin:-2px 2px 8px;font-size:12.5px;text-align:right;min-height:18px}
 .cond{display:grid;grid-template-columns:repeat(3,auto) 1.4fr;gap:4px;margin:-4px 0 10px}.cond button{padding:6px 2px;border-radius:5px;font-size:12.5px;color:var(--sub);background:var(--soft);white-space:nowrap}.cond button.on{background:#fff3ea;color:#b4500b;font-weight:700}
 .kv{display:flex;justify-content:space-between;gap:10px;margin:7px 0;font-size:13px}
@@ -160,8 +160,9 @@ dialog p{margin:0 0 18px;white-space:pre-line}dialog div{display:flex;gap:8px;ju
     <div class="by" id="rbase" role="group" aria-label="기준 가격"><button type="button" data-r="now">현재가 기준</button><button type="button" data-r="avg">내 평균가 기준</button></div>
     <div class="by" id="rdir" role="group" aria-label="방향"><button type="button" data-d="1">오르면 ▲</button><button type="button" data-d="-1">내리면 ▼</button></div>
     <div class="pct" id="rpct"><button type="button">3%</button><button type="button">5%</button><button type="button">10%</button><button type="button">20%</button></div>
-    <div class="in"><label for="ir">직접 입력</label><input id="ir" inputmode="decimal" autocomplete="off" placeholder="예: 7.5"><em>%</em></div>
-    <p id="rsay" role="status"></p></div>
+    <div class="in"><label for="ir">퍼센트</label><input id="ir" inputmode="decimal" autocomplete="off" placeholder="예: 7.5"><em>%</em></div>
+    <div class="in"><label for="irp" id="irl">가격</label><input id="irp" inputmode="decimal" autocomplete="off" placeholder="직접 입력"><em>원</em></div>
+    <p id="rsay" role="status"></p><p id="rexp" class="sub"></p></div>
    <div class="cond" id="conds" role="group" aria-label="주문 조건"><button type="button" data-c="gtc" class="on" title="남은 수량은 계속 대기해요">보통</button><button type="button" data-c="ioc" title="바로 체결되는 만큼만 사고팔고 나머지는 취소해요">IOC</button><button type="button" data-c="fok" title="전부 바로 체결되지 않으면 주문하지 않아요">FOK</button><button type="button" data-c="post" title="바로 체결될 가격이면 주문하지 않아요">Post Only</button></div>
    <div class="kv"><span>주문 가능</span><b id="avail">-</b></div>
    <div class="in" id="wp"><label for="ip">가격</label><input id="ip" inputmode="decimal" autocomplete="off"><button type="button" id="pm" aria-label="가격 내리기">−</button><button type="button" id="pp" aria-label="가격 올리기">+</button></div>
@@ -249,7 +250,7 @@ addEventListener('storage',e=>{if(e.key===KEY){load();lastSig=sig();account()}})
 
 /* ---------- 상태 ---------- */
 let okAt=0,names={},T={},cur='KRW-BTC',book=null,ticks=[],side='buy',kind='limit',tab='all',sort='vol',dir=-1,htab='open',iv='minutes/1',page='trade',down=false,step=1000;
-let geo=null,cond='gtc',by='won',picked=null,rbase='now',rdir=-1,resP=0,candles=[],view=80,off=0,hover=null,noMore=false,busy=false;
+let geo=null,cond='gtc',by='won',picked=null,rbase='now',rdir=-1,resP=0,rman=0,candles=[],view=80,off=0,hover=null,noMore=false,busy=false;
 const ivs=[['minutes/1','1분'],['minutes/5','5분'],['minutes/10','10분'],['minutes/15','15분'],['minutes/30','30분'],['minutes/60','1시간'],['minutes/240','4시간'],['days','일'],['weeks','주'],['months','월']];
 addEventListener('pointerdown',()=>down=true,true);for(const e of['pointerup','pointercancel'])addEventListener(e,()=>setTimeout(()=>down=false),true);
 
@@ -260,7 +261,14 @@ async function get(p){const c=new AbortController(),t=setTimeout(()=>c.abort(),9
 /* ---------- 계좌 계산 ---------- */
 const reserve=o=>o.side==='buy'?o.left*o.price*(1+o.fee):0;
 const freeCash=()=>Math.max(0,Math.floor(S.cash-S.orders.reduce((a,o)=>a+reserve(o),0)+1e-6));
-const freeQty=m=>Math.max(0,r8((S.hold[m]?.q||0)-S.orders.reduce((a,o)=>a+(o.m===m&&o.side==='sell'?o.left:0),0)));
+/* 손절(내리면 파는 예약)과 위쪽 매도(지정가·익절)는 같은 코인에 함께 걸 수 있다. 먼저 체결된 쪽이 코인을 쓰고, 모자라게 된 반대쪽은 trim이 줄이거나 취소한다 */
+const isStop=o=>o.dir<0,sellSum=(m,stop)=>S.orders.reduce((a,o)=>a+(o.m===m&&o.side==='sell'&&isStop(o)===stop?o.left:0),0);
+const freeQty=(m,stop=false)=>Math.max(0,r8((S.hold[m]?.q||0)-sellSum(m,stop)));
+function trim(m){
+ let n=0;for(const stop of[true,false]){let over=r8(sellSum(m,stop)-(S.hold[m]?.q||0));
+  for(const o of[...S.orders]){if(over<=1e-8)break;if(o.m!==m||o.side!=='sell'||isStop(o)!==stop)continue;const c=Math.min(over,o.left);o.left=r8(o.left-c);over=r8(over-c);n++;if(o.left<=1e-8)S.orders=S.orders.filter(x=>x!==o)}}
+ return n;
+}
 /* 들고 있는 수량을 살 때 낸 수수료. 예전 기록에는 없어서 체결 내역으로 계산한다 */
 const buyFee=m=>{const h=S.hold[m];return !h?0:h.f!=null?h.f:rows().reduce((a,g)=>a+(g.m===m?g.lf:0),0)};
 function fill(m,sd,q,price,rate,how,t,oid){
@@ -269,6 +277,7 @@ function fill(m,sd,q,price,rate,how,t,oid){
  else{const part=Math.min(1,q/h.q),cost=h.c*part,bf=h.f*part;pl=amt-fee-cost-bf;h.f-=bf;S.cash+=amt-fee;h.q=r8(h.q-q);h.c-=cost}
  if(h.q<=0)delete S.hold[m];else S.hold[m]=h;
  S.trades.unshift({t,m,side:sd,q,price,amt,fee,pl,how,...(oid?{o:oid}:{})});if(S.trades.length>3000)S.trades.length=3000;
+ return sd==='sell'?trim(m):0;
 }
 /* 호가를 위에서부터 소진. 반환: {q,amt} */
 function walk(units,sd,{qty=Infinity,cash=Infinity,limit=null}){
@@ -290,14 +299,14 @@ async function submit(){
  load();const rate=S.fee,now=Date.now(),nm=symOf(m);
  if(k==='res'){
   const px=T[m]?.trade_price||0,q=picked?.q||q0;
-  if(!rp)return say('몇 %에서 거래할지 먼저 골라 주세요.',1);
-  if(rd>0?px>=rp:px<=rp)return say('이미 '+pf(rp)+'원을 '+(rd>0?'넘었어요':'지났어요')+'. 다른 %로 골라 주세요.',1);
+  if(!rp)return say('퍼센트나 가격을 먼저 넣어 주세요.',1);
+  if(rd>0?px>=rp:px<=rp)return say('이미 '+pf(rp)+'원을 '+(rd>0?'넘었어요':'지났어요')+'. 다른 가격으로 넣어 주세요.',1);
   if(!q)return say((by==='won'?'금액을':'수량을')+' 입력해 주세요.',1);
   if(rp*q<MIN-1)return say('최소 주문 금액은 5,000원이에요.',1);
   if(sd==='buy'&&rp*q*(1+rate)>freeCash()+1)return say('주문 가능 금액이 부족해요. 수수료까지 포함해 확인해 주세요.',1);
-  if(sd==='sell'&&q>freeQty(m))return say('주문 가능 수량이 부족해요. 이미 걸어 둔 매도 주문이 있는지 미체결을 확인해 주세요.',1);
+  if(sd==='sell'&&q>freeQty(m,rd<0))return say((rd<0?'손절로':'매도로')+' 걸 수 있는 수량이 부족해요. 이미 걸어 둔 '+(rd<0?'손절':'위쪽 매도')+' 주문이 있는지 미체결을 확인해 주세요.',1);
   S.orders.unshift({id:S.id++,t:now,m,side:sd,price:rp,q,left:q,fee:rate,since:T[m]?.trade_timestamp||0,dir:rd});
-  say(pf(rp)+'원이 되면 '+qf(q)+'개를 '+(sd==='buy'?'사도록':'팔도록')+' 예약했어요.');
+  say(pf(rp)+'원이 되면 '+qf(q)+'개를 '+(sd==='buy'?'사도록':'팔도록')+' 예약했어요.'+(sd==='sell'&&sellSum(m,rd>0)>0?' '+(rd<0?'위쪽 매도':'손절')+(rd<0?'와':'과')+' 함께 걸렸고, 한쪽이 체결되면 다른 쪽은 자동으로 취소되거나 줄어요.':''));
  }else if(k==='market'){
   let w;
   if(sd==='buy'){
@@ -348,11 +357,11 @@ async function submit(){
 /* 예약이 불리한 쪽(내려서 손절, 올라서 추격 매수)으로 걸리면 그때의 시세로 체결한다. 매수는 묶어 둔 금액을 넘지 않게 수량을 줄인다 */
 function done(o,t,now){
  let px=o.price,q=o.left;if(o.dir&&now&&(o.side==='buy')===(o.dir>0)){px=now;if(o.side==='buy')q=Math.min(q,f8(o.left*o.price/px))}
- fill(o.m,o.side,q,px,o.fee,o.dir?'예약':'지정가',t,o.id);S.orders=S.orders.filter(x=>x.id!==o.id);if(htab==='open'&&!S.orders.length)setH('done');toast((names[o.m]?.k||symOf(o.m))+' '+(o.dir?'예약 ':'')+(o.side==='buy'?'매수':'매도')+' 주문이 '+pf(px)+'원에 체결됐어요.')}
+ S.orders=S.orders.filter(x=>x.id!==o.id);const cutN=fill(o.m,o.side,q,px,o.fee,o.dir?'예약':'지정가',t,o.id);if(htab==='open'&&!S.orders.length)setH('done');toast((names[o.m]?.k||symOf(o.m))+' '+(o.dir?'예약 ':'')+(o.side==='buy'?'매수':'매도')+' 주문이 '+pf(px)+'원에 체결됐어요.'+(cutN?' 같은 코인에 걸린 반대쪽 매도는 남은 수량에 맞춰 취소하거나 줄였어요.':''))}
 const hit=(o,lo,hi)=>o.dir?(o.dir>0?hi>=o.price:lo<=o.price):o.side==='buy'?lo<=o.price:hi>=o.price;
 function match(){
  if(!caught)return;load();let n=0;
- for(const o of [...S.orders]){const t=T[o.m];if(t&&t.trade_timestamp>o.since&&hit(o,t.trade_price,t.trade_price)){done(o,Date.now(),t.trade_price);n++}}
+ for(const o of [...S.orders]){const t=T[o.m];if(S.orders.includes(o)&&t&&t.trade_timestamp>o.since&&hit(o,t.trade_price,t.trade_price)){done(o,Date.now(),t.trade_price);n++}}
  if(n||(S.orders.length&&Date.now()-S.seen>5000)){S.seen=Date.now();save()}
  if(n)account();
 }
@@ -364,7 +373,9 @@ async function catchup(){
   const u=[1,3,5,10,15,30,60,240].find(u=>gap/u<195),path=u?'minutes/'+u:'days',res={};
   for(const m of new Set(S.orders.map(o=>o.m)))res[m]=await get('candles/'+path+'?market='+m+'&count=200');
   load();
-  for(const o of [...S.orders])for(const c of res[o.m]?.slice().reverse()||[]){const t=Date.parse(c.candle_date_time_utc+'Z');if(t>=from&&t>=o.t&&hit(o,c.low_price,c.high_price)){done(o,t);break}}
+  /* 먼저 닿은 주문부터 체결한다. 한 봉 안에서 손절과 익절이 모두 닿았으면 순서를 알 수 없어 손절로 본다 */
+  const ev=[];for(const o of S.orders)for(const c of res[o.m]?.slice().reverse()||[]){const t=Date.parse(c.candle_date_time_utc+'Z');if(t>=from&&t>=o.t&&hit(o,c.low_price,c.high_price)){ev.push([o,t]);break}}
+  ev.sort((a,b)=>a[1]-b[1]||(a[0].dir||0)-(b[0].dir||0));for(const[o,t]of ev)if(S.orders.includes(o))done(o,t);
   save();
  }
  caught=true;S.seen=Date.now();save();account();
@@ -421,7 +432,7 @@ function drawList(){
 function pick(m){
  if(!names[m])return;cur=m;book=null;ticks=[];candles=[];off=0;noMore=false;hover=null;tool=pend=ruler=null;sel=-1;markTools();$('list').classList.remove('open');
  $('name').innerHTML=esc(names[m].k)+'<small>'+esc(symOf(m))+'/KRW</small>';$('sym').textContent=symOf(m);
- $('ip').value=T[m]?pf(T[m].trade_price):'';picked=null;$('iq').value=$('it').value='';$('msg').textContent='';
+ $('ip').value=T[m]?pf(T[m].trade_price):'';picked=null;rman=0;$('ir').value=$('irp').value='';$('iq').value=$('it').value='';$('msg').textContent='';
  try{localStorage.setItem(KEY+'-last',m)}catch(e){}
  showPage('trade');drawHead();paintLabels();drawBook();drawList();drawChart();calc();account();pollCur();loadCandles();
 }
@@ -564,16 +575,24 @@ $('ivs').onclick=e=>{const b=e.target.closest('button');if(!b)return;iv=b.datase
 
 /* ---------- 주문창 ---------- */
 /* picked: % 버튼으로 고른 정확한 수량(q)이나 금액(t). 직접 입력하면 지운다 */
+/* rman: 직접 적은 가격. 있으면 %는 그 가격에서 거꾸로 계산해 보여준다 */
 function calcRes(){
- const h=S.hold[cur],sell=side==='sell',now=T[cur]?.trade_price||0;$('rbase').hidden=!sell||!h;const avg=sell&&h&&rbase==='avg';
- const base=avg?h.c/h.q:now,x=num($('ir').value),raw=base*(1+rdir*x/100);resP=x&&raw>0?Number(raw.toFixed(digits(raw))):0;
- all('#rbase button').forEach(b=>b.classList.toggle('on',(b.dataset.r==='avg')===!!avg));all('#rdir button').forEach(b=>b.classList.toggle('on',+b.dataset.d===rdir));all('#rpct button').forEach(b=>b.classList.toggle('on',parseFloat(b.textContent)===x));
- $('rsay').textContent=!x?'몇 %에서 '+(sell?'팔지':'살지')+' 골라 주세요.':!resP?'100%보다 작게 적어 주세요.':(avg?'내 평균가':'현재가')+'에서 '+(rdir>0?'+':'-')+nf(x,2)+'%, '+pf(resP)+'원이 되면 '+(sell?'팔아요.':'사요.');
+ const h=S.hold[cur],sell=side==='sell',now=T[cur]?.trade_price||0;$('rbase').hidden=!sell||!h;const avg=!!(sell&&h&&rbase==='avg');
+ const base=avg?h.c/h.q:now,put=(i,v)=>{if(document.activeElement!==$(i))$(i).value=v};let x=num($('ir').value);
+ if(rman){resP=rman;x=base?Math.abs(rman/base-1)*100:0;put('ir',x?nf(x,2):'')}
+ else{const raw=base*(1+rdir*x/100);resP=x&&raw>0?Number(raw.toFixed(digits(raw))):0;put('irp',resP?pf(resP):'')}
+ const db=all('#rdir button');db[0].textContent='오르면 ▲'+(sell?' 익절':'');db[1].textContent='내리면 ▼'+(sell?' 손절':'');$('irl').textContent=sell?(rdir<0?'손절 가격':'익절 가격'):'살 가격';
+ all('#rbase button').forEach(b=>b.classList.toggle('on',(b.dataset.r==='avg')===avg));db.forEach(b=>b.classList.toggle('on',+b.dataset.d===rdir));all('#rpct button').forEach(b=>b.classList.toggle('on',!rman&&parseFloat(b.textContent)===x));
+ const d=base&&resP?resP/base-1:0;
+ $('rsay').textContent=!resP?(x>=100?'100%보다 작게 적어 주세요.':'퍼센트나 가격 중 하나만 넣어 주세요.'):pf(resP)+'원'+(rdir>0?' 이상이':' 이하가')+' 되면 '+(sell?'팔아요':'사요')+'. '+(avg?'내 평균가':'현재가')+'보다 '+pc(d);
+ if(sell&&h&&resP){const q=Math.min(h.q,picked?.q||(by==='won'?num($('it').value)/resP:num($('iq').value))||h.q),get=q*resP*(1-S.fee),pl=get-(h.c+buyFee(cur))*q/h.q;
+  $('rexp').innerHTML=(q>=h.q-1e-8?'전부':qf(f8(q))+'개')+' 팔면 약 '+won(get)+' 받고, 손익은 <b class="'+cls(Math.round(pl))+'">'+sg(Math.round(pl))+won(pl)+'</b>이에요. 수수료 포함'}else $('rexp').textContent='';
 }
+$('irp').oninput=()=>{comma($('irp'));rman=num($('irp').value);const now=T[cur]?.trade_price||0;if(rman&&now&&rman!==now)rdir=rman>now?1:-1;if(!rman)$('ir').value='';calc('p')};
 $('rbase').onclick=e=>{const b=e.target.closest('button');if(b){rbase=b.dataset.r;calc('p')}};
-$('rdir').onclick=e=>{const b=e.target.closest('button');if(b){rdir=+b.dataset.d;calc('p')}};
-$('rpct').onclick=e=>{const b=e.target.closest('button');if(b){$('ir').value=parseFloat(b.textContent);calc('p')}};
-$('ir').oninput=()=>{const i=$('ir'),v=i.value.replace(/[^\d.]/g,'').split('.');i.value=v[0]+(v.length>1?'.'+v.slice(1).join('').slice(0,2):'');calc('p')};
+$('rdir').onclick=e=>{const b=e.target.closest('button');if(b){rdir=+b.dataset.d;if(rman){rman=0;$('ir').value='';$('irp').value=''}calc('p')}};
+$('rpct').onclick=e=>{const b=e.target.closest('button');if(b){rman=0;$('ir').value=parseFloat(b.textContent);calc('p')}};
+$('ir').oninput=()=>{rman=0;const i=$('ir'),v=i.value.replace(/[^\d.]/g,'').split('.');i.value=v[0]+(v.length>1?'.'+v.slice(1).join('').slice(0,2):'');calc('p')};
 function calc(src){
  const mk=kind!=='limit',rs=kind==='res',buy=side==='buy',won1=by==='won';calcRes();const p=rs?resP:mk?(T[cur]?.trade_price||0):num($('ip').value);
  $('conds').hidden=$('wp').hidden=mk;$('res').hidden=!rs;$('wq').hidden=won1;$('wt').hidden=!won1;
@@ -589,7 +608,7 @@ function calc(src){
  const amt=mk?num($('it').value):p*num($('iq').value),fee=amt*S.fee,q=num($('iq').value);
  $('conv').textContent=!amt?'':won1?(mk?'약 ':'')+qf(q)+' '+symOf(cur):(mk?'약 ':'')+won(amt);
  $('fr').textContent='('+nf(S.fee*100,2)+'%)';$('fee').textContent=won(fee);$('tl').textContent=buy?'총 필요 금액':'예상 받을 금액';$('tot').textContent=won(buy?amt+fee:amt-fee);
- $('avail').textContent=buy?won(freeCash()):qf(freeQty(cur))+' '+symOf(cur);
+ $('avail').textContent=buy?won(freeCash()):qf(freeQty(cur,kind==='res'&&rdir<0))+' '+symOf(cur);
  $('go').textContent=(names[cur]?.k||'')+' '+(rs?'예약 ':'')+(buy?'매수':'매도');$('go').className=buy?'':'sell';
 }
 const comma=e=>{const v=e.value.replace(/[^\d.]/g,''),[a,...b]=v.split('.');e.value=(a?Number(a).toLocaleString('ko-KR'):b.length?'0':'')+(b.length?'.'+b.join(''):'')};
@@ -597,9 +616,9 @@ for(const[i,s]of[['ip','p'],['iq','q'],['it','t']])$(i).oninput=()=>{comma($(i))
 const nudge=d=>{const p=num($('ip').value)||T[cur]?.trade_price||0;$('ip').value=nf(Math.max(step,Number((p+d*step).toPrecision(12))),8);calc('p')};
 $('pm').onclick=()=>nudge(-1);$('pp').onclick=()=>nudge(1);
 $('pct').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=parseInt(b.textContent)/100;
- if(side==='sell'){picked={q:f8(freeQty(cur)*r)};calc('p')}
+ if(side==='sell'){picked={q:f8(freeQty(cur,kind==='res'&&rdir<0)*r)};calc('p')}
  else{const t=Math.floor(freeCash()*r/(1+S.fee));picked={t};calc('p')}};
-$('sides').onclick=e=>{const b=e.target.closest('button');if(!b)return;side=b.dataset.side;all('#sides button').forEach(x=>x.classList.toggle('on',x===b));picked=null;rdir=side==='sell'?1:-1;$('iq').value=$('it').value='';$('msg').textContent='';calc()};
+$('sides').onclick=e=>{const b=e.target.closest('button');if(!b)return;side=b.dataset.side;all('#sides button').forEach(x=>x.classList.toggle('on',x===b));picked=null;rdir=side==='sell'?1:-1;rman=0;$('ir').value=$('irp').value='';$('iq').value=$('it').value='';$('msg').textContent='';calc()};
 $('kinds').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;picked=null;all('#kinds button').forEach(x=>x.classList.toggle('on',x===b));$('iq').value=$('it').value='';calc()};
 try{by=localStorage.getItem(KEY+'-by')==='qty'?'qty':'won'}catch(e){}
 const markBy=()=>all('#bys button').forEach(x=>{x.classList.toggle('on',x.dataset.b===by);x.setAttribute('aria-pressed',x.dataset.b===by)});markBy();
