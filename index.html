@@ -110,7 +110,7 @@ th:first-child,td:first-child{text-align:left}
 .btn{border:1px solid #cfd4dc;border-radius:6px;padding:8px 13px;font-weight:700;background:#fff}
 td .btn{padding:3px 9px;font-size:12px}
 #asset{display:grid;gap:10px;max-width:1180px;margin:auto}
-.sum{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:18px;padding:22px}
+.sum{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:18px;padding:22px}
 .sum span{color:var(--sub);font-size:13px;display:block}.sum b{font-size:19px}.sum div:first-child b{font-size:30px}
 .set{padding:16px 18px;display:flex;flex-wrap:wrap;gap:12px 26px;align-items:end}
 .set label{font-size:13px;color:var(--sub);display:block;margin-bottom:4px}
@@ -161,6 +161,8 @@ body.mlist #list{display:flex;position:static;width:100%;height:100%;box-shadow:
 .pcv .mrow,.pcv .mhead{grid-template-columns:20px minmax(0,1fr) 76px 54px 54px;gap:4px;padding:7px 9px 7px 3px}.pcv th,.pcv td{padding-left:6.5px;padding-right:6.5px}.pcv td:first-child,.pcv th:first-child{padding-left:12px}.pcv td .btn{padding:3px 7px}.pcv td .coin{max-width:165px;overflow:hidden;text-overflow:ellipsis}.pcv #msg{min-height:0;margin:6px 0}.pcv #conv{min-height:0;margin-bottom:6px}.pcv #res .in{margin:6px 0;height:40px}.pcv #rsay{margin-bottom:7px;padding:7px 10px}.pcv #form .kv{margin:5px 0}
 .pcv .ob{grid-template-columns:1.2fr .8fr 1fr;padding:0 8px;font-size:12.5px}.pcv .ob small{font-size:11px}.pcv .f{padding:12px}.pcv #ivs{gap:0;padding:7px 6px}.pcv #ivs button{padding:5px 6.5px}}
 .zm body{zoom:var(--pz)}.zm #trade #list{height:calc(var(--vhp) - 76px)}.zm #mdlg img{max-width:calc(88vw/var(--pz));max-height:calc(var(--vhp)*.84)}.zm #mdlg{max-width:none}
+@media(max-width:1320px){#top{gap:12px}#top b{font-size:14px}#conn{display:none}#conn.bad{display:inline}}@media(max-width:1000px){#top{flex-wrap:wrap;gap:3px 14px}#conn{display:inline}}
+@media(max-width:560px){#top{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:3px 10px}#top b{font-size:13px;white-space:nowrap}#top span{font-size:12px;white-space:nowrap}#top[hidden]{display:none}#top span{display:flex;justify-content:space-between}}
 </style>
 <script>/* 화면 너비 조건을 실제 너비 대신 배치 너비(1280)로 판정한다 */
 if(window.__zm)for(const s of document.styleSheets){let r;try{r=s.cssRules}catch(e){continue}for(const m of r)if(m.type===4&&/width/.test(m.media.mediaText)){const t=m.media.mediaText,a=/min-width:\s*(\d+)/.exec(t),b=/max-width:\s*(\d+)/.exec(t);m.media.mediaText=(!a||__zm>=+a[1])&&(!b||__zm<=+b[1])?'all':'not all'}}</script>
@@ -171,7 +173,7 @@ var fit=function(){if(window.visualViewport&&visualViewport.scale>1.01)return;va
 fit();addEventListener('resize',fit);document.body.appendChild(f);setInterval(function(){try{var t=f.contentDocument.title;if(t&&t!==document.title)document.title=t}catch(e){}},1000)})()</script>
 <header><h1>코인 모의거래</h1>
 <nav><button data-page="list">종목</button><button data-page="trade" class="on">거래소</button><button data-page="asset">내 자산</button></nav>
-<button id="top" title="시작 금액과 비교한 손익이에요. 누르면 내 자산으로 가요." hidden><span>총 자산 <b id="tt"></b></span><span>총 손익 <b id="tp"></b></span></button>
+<button id="top" title="시작 금액과 비교한 손익이에요. 누르면 내 자산으로 가요." hidden><span>총 자산 <b id="tt"></b></span><span>총 손익 <b id="tp"></b></span><span title="팔아서 확정된 손익. 사고판 수수료를 뺀 금액이에요">확정 손익 <b id="tr1"></b></span><span title="아직 들고 있는 코인의 손익">평가 손익 <b id="tu1"></b></span></button>
 <span id="conn">연결 중</span><button id="vw" class="btn"></button><button id="acct">로그인</button></header>
 <div class="note">연습용 가상 거래예요. 시세만 빗썸 공개 데이터이고, 빗썸이 운영하는 사이트가 아니에요. 실제 주문은 나가지 않아요.</div>
 <main>
@@ -746,9 +748,12 @@ function rows(){
 }
 const evT=g=>{if(g.side!=='buy')return'-';if(!(g.left>1e-8))return'<span class="sub">매도 완료</span>';const p=T[g.m]?.trade_price;if(!p)return'-';const v=g.left*p-g.cost-g.lf;return'<span class="'+cls(Math.round(v))+'">'+sg(Math.round(v))+won(v)+' ('+pc(v/g.cost)+')</span>'};
 function paintEv(){const c=all('[data-e]').filter(e=>e.offsetParent);if(!c.length)return;const l=rows();for(const e of c){const g=l[+e.dataset.e];if(g){const s=evT(g);if(e.innerHTML!==s)e.innerHTML=s}}}
+/* 확정 손익: 현금 + 남은 코인을 산 돈(수수료 포함) - 시작 금액. 오래된 체결 내역이 지워져도 정확하다 */
+const realized=()=>{let v=S.cash-S.start;for(const m in S.hold)v+=S.hold[m].c+buyFee(m);return v};
 function paintTop(){
  if(!okAt)return;let v=S.cash;for(const m in S.hold)v+=T[m]?S.hold[m].q*T[m].trade_price:S.hold[m].c;
  const g=v-S.start;$('top').hidden=false;setNum($('tt'),Math.round(v),won(v));$('tp').textContent=sg(Math.round(g))+won(g)+' ('+pc(g/S.start)+')';$('tp').className=cls(Math.round(g));
+ const rz=Math.round(realized()),un=Math.round(g)-rz;for(const[i,v]of[['tr1',rz],['tu1',un]]){$(i).textContent=sg(v)+won(v);$(i).className=cls(v)}
 }
 {const pcv=document.documentElement.classList.contains('pcv');$('vw').textContent=pcv?'폰 화면으로':'PC 화면';$('vw').onclick=()=>{try{localStorage.setItem(KEY+'-view3',pcv?'m':'pc')}catch(e){}(window.top!==window?top:window).location.reload()};if(document.documentElement.classList.contains('phone')&&!pcv)matchMedia('(min-width:600px) and (min-height:500px)').addEventListener('change',e=>{if(e.matches&&Math.min(screen.width,screen.height)>=600)location.reload()})}
 new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px')).observe(document.querySelector('header'));
@@ -761,7 +766,7 @@ function values(){
  if(page!=='asset'||down)return;
  let ev=0,cost=0,un=0;const rows=Object.entries(S.hold).map(([m,h])=>{const p=T[m]?.trade_price,v=p?h.q*p:h.c,g=v-h.c-buyFee(m);un+=g;ev+=v;cost+=h.c;return[v,[nm(m),qf(h.q),pf(h.c/h.q),p?pf(p):'-',won(h.c),won(v),'<span class="'+cls(g)+'">'+sg(g)+won(g)+'</span>','<span class="'+cls(g)+'">'+pc(g/h.c)+'</span>','<button class="btn" data-go="'+esc(m)+'">거래</button>']]}).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
  const tot=S.cash+ev,all=tot-S.start;
- $('sum').innerHTML='<div><span>총 보유 자산</span><b>'+won(tot)+'</b><span class="'+cls(all)+'">시작 금액 대비 '+sg(all)+won(all)+' ('+pc(all/S.start)+')</span></div><div><span>보유 원화</span><b>'+won(S.cash)+'</b><span>주문 가능 '+won(freeCash())+'</span></div><div><span>코인 평가 금액</span><b>'+won(ev)+'</b><span>매수 금액 '+won(cost)+'</span></div><div><span>평가 손익</span><b class="'+cls(un)+'">'+sg(un)+won(un)+'</b><span>'+(cost?pc(un/cost):'0.00%')+'</span></div>';
+ $('sum').innerHTML='<div><span>총 보유 자산</span><b>'+won(tot)+'</b><span class="'+cls(all)+'">시작 금액 대비 '+sg(all)+won(all)+' ('+pc(all/S.start)+')</span></div><div><span>보유 원화</span><b>'+won(S.cash)+'</b><span>주문 가능 '+won(freeCash())+'</span></div><div><span>코인 평가 금액</span><b>'+won(ev)+'</b><span>매수 금액 '+won(cost)+'</span></div><div><span>평가 손익</span><b class="'+cls(un)+'">'+sg(un)+won(un)+'</b><span>'+(cost?pc(un/cost):'0.00%')+'</span></div><div><span>확정 손익</span><b class="'+cls(Math.round(realized()))+'">'+sg(Math.round(realized()))+won(realized())+'</b><span>팔아서 확정된 금액</span></div>';
  $('holds').innerHTML=table(['코인','보유 수량','매수 평균가','현재가','매수 금액','평가 금액','평가 손익','수익률',''],rows,'보유한 코인이 없어요. 거래소에서 첫 매수를 해보세요.');
 }
 function account(){for(const x of mlive())if(memoSyncTrades(x))touch(x);if(htab==='memo')drawMemos();drawHist();$('aopen').innerHTML=openT();$('adone').innerHTML=doneT(300);$('sfee').value=String(S.fee);values();calc();drawList();drawChart()}
@@ -1168,7 +1173,7 @@ $('med').addEventListener('dragover',e=>e.preventDefault());$('med').addEventLis
 $('mdlg').onclick=()=>$('mdlg').close();
 
 /* 새 버전이 올라오면 브라우저가 기억한 예전 화면 대신 새 화면을 연다. 입력 중이면 건드리지 않는다 */
-const VER='d0c802c171';
+const VER='304ef7487e';
 async function checkVer(){
  try{const v=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();
   if(!/^[0-9a-f]{10}$/.test(v)||v===VER||new URLSearchParams(location.search).get('v')===v)return;
