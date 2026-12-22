@@ -171,6 +171,8 @@ dialog p{margin:0 0 18px;white-space:pre-line}dialog div{display:flex;gap:8px;ju
    <p id="msg" role="status"></p>
    <div class="kv"><span>보유 수량</span><b id="hq">-</b></div>
    <div class="kv"><span>매수 평균가</span><b id="ha">-</b></div>
+   <div class="kv"><span>매수 금액</span><b id="hc">-</b></div>
+   <div class="kv"><span>평가 금액</span><b id="hv">-</b></div>
    <div class="kv"><span>평가 손익</span><b id="hp">-</b></div>
   </form>
  </section>
@@ -601,7 +603,7 @@ function paintTop(){
 $('top').onclick=()=>showPage('asset');
 function values(){
  const h=S.hold[cur],p=T[cur]?.trade_price;
- $('hq').textContent=h?qf(h.q):'-';$('ha').textContent=h?pf(h.c/h.q)+'원':'-';
+ $('hq').textContent=h?qf(h.q):'-';$('hc').textContent=h?won(h.c):'-';$('hv').textContent=h&&p?won(h.q*p):'-';$('ha').textContent=h?pf(h.c/h.q)+'원':'-';
  const g=h&&p?h.q*p-h.c-buyFee(cur):0;$('hp').textContent=h&&p?sg(g)+won(g)+' ('+pc(g/h.c)+')':'-';$('hp').className=cls(g);
  paintTop();paintEv();
  if(page!=='asset'||down)return;
