@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>/* 폰에서도 기본은 PC와 같은 화면. 헤더의 버튼으로 폰 전용 화면과 바꿀 수 있다 */
-(function(){var d=document.documentElement,v='pc';if(!(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=1100))return;
-try{v=localStorage.getItem('coin-paper-v1-view')||'pc'}catch(e){}d.classList.add('phone');if(v==='pc'){d.classList.add('pcv');document.querySelector('meta[name=viewport]').content='width=1400'}})()</script>
+<script>/* 폰에서도 기본은 PC와 같은 화면. 일부 폰 브라우저는 viewport 너비 지정을 무시하므로, 너비 1400의 안쪽 창에 PC 화면을 그리고 화면에 맞게 줄인다 */
+(function(){var d=document.documentElement,v='pc',inner=false;try{inner=window.top!==window&&/[?&]f=1/.test(location.search)&&!!top.document}catch(e){}
+if(inner){d.classList.add('phone','pcv');var z=function(){try{var s=top.document.documentElement.clientWidth/innerWidth;d.style.setProperty('--z',Math.max(1,Math.min(2.4,1/s,innerHeight/480)).toFixed(2))}catch(e){}};z();addEventListener('resize',z);return}
+if(!(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=1100))return;
+try{v=localStorage.getItem('coin-paper-v1-view2')||'pc'}catch(e){}d.classList.add('phone');if(v==='pc'){window.__shell=true;d.classList.add('shell')}})()</script>
 <title>코인 모의거래</title>
 <style>
 :root{color-scheme:light;--ink:#1c2028;--sub:#6b7280;--line:#e5e7eb;--soft:#f5f6f8;--up:#e02f35;--down:#1763d6;--upbg:#fdeeee;--downbg:#ebf2fd;--brand:#f37321}
@@ -124,7 +126,8 @@ dialog p{margin:0 0 18px;white-space:pre-line}dialog div{display:flex;gap:8px;ju
 @media(max-width:980px){#trade{grid-template-columns:1fr 1fr;grid-template-areas:"head head" "chart chart" "book form" "hist hist"}#chartbox{height:auto}#cv{height:380px}.stats{margin-left:0}}
 @media(max-width:560px){#trade{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:6px}main{padding:6px}header{padding:0 10px;gap:8px}header h1{font-size:16px}nav button{padding:0 8px}#conn{font-size:0}#acct{max-width:110px;padding:6px 9px}#cv{height:310px}.f{padding:10px}.ob{padding:0 6px;font-size:11.5px;grid-template-columns:1fr 1fr}.ob small{display:none}#mid{padding:3px 6px;font-size:13px}#mid small{display:none}.sum{grid-template-columns:1fr 1fr}.sum div:first-child{grid-column:1/-1}}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}#vw{display:none;padding:6px 9px;font-size:13px;white-space:nowrap;flex:none}.phone #vw{display:block}.phone:not(.pcv) header h1{font-size:14px}.phone:not(.pcv) nav button{padding:0 6px}.phone:not(.pcv) nav{gap:0}
-.pcv #vw,.pcv #acct{font-size:17px;padding:7px 14px}.pcv #toast{zoom:2}.pcv dialog{zoom:2.2}@media(orientation:landscape){.pcv dialog,.pcv #toast{zoom:1.25}}
+.pcv #vw,.pcv #acct{font-size:17px;padding:7px 14px}.pcv #toast,.pcv dialog{zoom:var(--z,1)}
+.shell,.shell body{height:100%;overflow:hidden}.shell body>:not(#sh){display:none!important}#sh{position:fixed;left:0;top:0;border:0;transform-origin:0 0;background:#eceef1}
 [data-page=list],.slim{display:none}
 @media(max-width:760px){[data-page=list],.slim{display:inline-block}.wide{display:none}
 body:not(.mlist) #list{display:none}
@@ -136,6 +139,9 @@ body.mlist #list{display:flex;position:static;width:100%;height:100%;box-shadow:
 </style>
 </head>
 <body>
+<script>if(window.__shell)(function(){var f=document.createElement('iframe'),q=location.search.replace(/[?&]f=1/,'');f.id='sh';f.title='코인 모의거래';f.src=location.pathname+(q?q+'&':'?')+'f=1';
+var fit=function(){if(window.visualViewport&&visualViewport.scale>1.01)return;var w=document.documentElement.clientWidth,W=Math.max(1400,w),s=w/W;f.style.width=W+'px';f.style.height=Math.ceil(innerHeight/s)+'px';f.style.transform='scale('+s+')'};
+fit();addEventListener('resize',fit);document.body.appendChild(f);setInterval(function(){try{var t=f.contentDocument.title;if(t&&t!==document.title)document.title=t}catch(e){}},1000)})()</script>
 <header><h1>코인 모의거래</h1>
 <nav><button data-page="list">종목</button><button data-page="trade" class="on">거래소</button><button data-page="asset">내 자산</button></nav>
 <button id="top" title="시작 금액과 비교한 손익이에요. 누르면 내 자산으로 가요." hidden><span>총 자산 <b id="tt"></b></span><span>총 손익 <b id="tp"></b></span></button>
@@ -236,7 +242,7 @@ body.mlist #list{display:flex;position:static;width:100%;height:100%;box-shadow:
   (*! noble-curves - MIT License (c) 2022 Paul Miller (paulmillr.com) *)
 */</script>
 <script>
-{
+if(!window.__shell){
 const API='https://api.bithumb.com/v1/',KEY='coin-paper-v1',MIN=5000;
 const $=i=>document.getElementById(i),all=(s,e=document)=>[...e.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -684,7 +690,7 @@ function paintTop(){
  if(!okAt)return;let v=S.cash;for(const m in S.hold)v+=T[m]?S.hold[m].q*T[m].trade_price:S.hold[m].c;
  const g=v-S.start;$('top').hidden=false;setNum($('tt'),Math.round(v),won(v));$('tp').textContent=sg(Math.round(g))+won(g)+' ('+pc(g/S.start)+')';$('tp').className=cls(Math.round(g));
 }
-{const pcv=document.documentElement.classList.contains('pcv');$('vw').textContent=pcv?'폰 화면으로':'PC 화면';$('vw').onclick=()=>{try{localStorage.setItem(KEY+'-view',pcv?'m':'pc')}catch(e){}location.reload()}}
+{const pcv=document.documentElement.classList.contains('pcv');$('vw').textContent=pcv?'폰 화면으로':'PC 화면';$('vw').onclick=()=>{try{localStorage.setItem(KEY+'-view2',pcv?'m':'pc')}catch(e){}(window.top!==window?top:window).location.reload()}}
 $('top').onclick=()=>showPage('asset');
 function values(){
  const h=S.hold[cur],p=T[cur]?.trade_price;
@@ -938,12 +944,12 @@ $('oout').onclick=async()=>{
 };
 {const a=lsGet(AK);if(a&&a.id&&a.sk&&a.ek){acct=a;lastSig=sig()}paint()}
 /* 새 버전이 올라오면 브라우저가 기억한 예전 화면 대신 새 화면을 연다. 입력 중이면 건드리지 않는다 */
-const VER='7a36e65546';
+const VER='ef5b4a6aa1';
 async function checkVer(){
  try{const v=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();
-  if(!/^[0-9a-f]{10}$/.test(v)||v===VER||location.search==='?v='+v)return;
+  if(!/^[0-9a-f]{10}$/.test(v)||v===VER||new URLSearchParams(location.search).get('v')===v)return;
   if(document.querySelector('dialog[open]')||$('it').value||$('iq').value||/INPUT/.test(document.activeElement?.tagName))return;
-  location.replace(location.pathname+'?v='+v)}catch(e){}
+  (window.top!==window?top:window).location.replace(location.pathname+'?v='+v)}catch(e){}
 }
 checkVer();setInterval(()=>{if(document.visibilityState==='visible')checkVer()},180000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVer()});
 boot();
