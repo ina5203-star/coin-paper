@@ -17,6 +17,7 @@ header h1{font-size:19px;margin:0;color:var(--brand);white-space:nowrap}
 nav{display:flex;gap:4px;flex:1}
 nav button{padding:0 12px;height:56px;font-weight:700;color:var(--sub);border-bottom:3px solid transparent;white-space:nowrap}
 nav button.on{color:var(--ink);border-color:var(--brand)}
+#top{display:flex;gap:16px;font-size:13px;color:var(--sub);white-space:nowrap}#top b{font-size:15px;color:var(--ink);margin-left:3px}#top b.up{color:var(--up)}#top b.down{color:var(--down)}
 #conn{font-size:13px;color:var(--sub);white-space:nowrap}
 #conn.bad{color:var(--up);font-weight:700}
 .note{background:#fff6ef;color:#8a3d0c;font-size:13px;padding:6px 18px;text-align:center}
@@ -38,7 +39,7 @@ main{max-width:1680px;margin:auto;padding:10px}
 .mrow{border-bottom:1px solid #f1f2f4;cursor:pointer;font-size:13px;content-visibility:auto;contain-intrinsic-size:auto 48px}
 .mrow:hover{background:var(--soft)}.mrow.on{background:#fff3ea}
 .mrow b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mrow small{color:var(--sub)}
+.mrow small{color:var(--sub)}.mrow .r small{display:block;font-size:11px}.mrow .up small{color:var(--up)}.mrow .down small{color:var(--down)}
 .star{color:#c9ced6;font-size:16px;height:30px}.star.on{color:#f5a400}
 .warn{white-space:nowrap;display:inline-block;font-size:11px;color:#fff;background:#d97706;border-radius:3px;padding:0 4px}
 #head h2{margin:0;font-size:20px}#head h2 small{font-size:13px;color:var(--sub);font-weight:400;margin-left:4px}
@@ -47,16 +48,17 @@ main{max-width:1680px;margin:auto;padding:10px}
 .stats span{color:var(--sub);margin-right:6px}
 #openlist{display:none;border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-weight:700}
 .bar{display:flex;gap:2px;padding:7px 10px;border-bottom:1px solid var(--line);align-items:center;overflow-x:auto;white-space:nowrap}
-.bar button{padding:5px 10px;border-radius:5px;color:var(--sub);font-weight:700;font-size:13px}
+.bar button{flex:none;padding:5px 10px;border-radius:5px;color:var(--sub);font-weight:700;font-size:13px}
 .bar button.on{background:var(--ink);color:#fff}
+.bar em{width:1px;height:16px;background:var(--line);margin:0 6px;flex:none}.bar [data-n].on{background:#fff3ea;color:#b4500b}
 .bar span{margin-left:auto;font-size:12px;color:var(--sub);padding-left:10px}
 #cv{display:block;width:100%;height:574px;touch-action:pan-y;cursor:crosshair}
 .h{padding:10px 12px;font-weight:700;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
 .h small{font-weight:400;color:var(--sub)}
-.ob{display:grid;grid-template-columns:1fr 1fr;width:100%;height:21.5px;align-items:center;padding:0 12px;position:relative;font-size:13px;text-align:left}
+.ob{display:grid;grid-template-columns:1.15fr .8fr 1fr;width:100%;height:21.5px;align-items:center;padding:0 12px;position:relative;font-size:13px;text-align:left}
 .ob:hover{outline:1px solid var(--ink);outline-offset:-1px}
 .ob i{position:absolute;right:0;top:2px;bottom:2px;opacity:.16}
-.ob b,.ob span{position:relative}
+.ob b,.ob span,.ob small{position:relative}.ob small{font-size:11.5px}
 .ask{background:#f4f8fe}.bid{background:#fef5f5}
 .ask i{background:var(--down)}.bid i{background:var(--up)}
 #mid{padding:3px 12px;font-weight:800;font-size:15px;border-block:1px solid var(--line);display:flex;justify-content:space-between;height:32px;align-items:center}
@@ -67,6 +69,8 @@ main{max-width:1680px;margin:auto;padding:10px}
 .kind{display:flex;gap:6px;margin-bottom:12px}
 .kind button{flex:1;border:1px solid var(--line);border-radius:6px;padding:8px;color:var(--sub);font-weight:700}
 .kind button.on{border-color:var(--ink);color:var(--ink)}
+@media(max-width:560px){th,td{padding-left:8px!important;padding-right:8px!important}}
+.cond{display:grid;grid-template-columns:repeat(3,auto) 1.4fr;gap:4px;margin:-4px 0 10px}.cond button{padding:6px 2px;border-radius:5px;font-size:12.5px;color:var(--sub);background:var(--soft);white-space:nowrap}.cond button.on{background:#fff3ea;color:#b4500b;font-weight:700}
 .kv{display:flex;justify-content:space-between;gap:10px;margin:7px 0;font-size:13px}
 .kv span{color:var(--sub)}
 .in{display:flex;align-items:center;border:1px solid #cfd4dc;border-radius:6px;margin:8px 0;height:44px}
@@ -96,6 +100,7 @@ td .btn{padding:3px 9px;font-size:12px}
 .set label{font-size:13px;color:var(--sub);display:block;margin-bottom:4px}
 .set input[type=text],.set select{border:1px solid #cfd4dc;border-radius:6px;padding:8px 10px;width:170px;background:#fff}
 .set p{margin:0;width:100%;font-size:13px;color:var(--sub)}
+@media(max-width:1000px){header{height:auto;flex-wrap:wrap;row-gap:0}#top{order:9;width:100%;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line)}}
 #toast{position:fixed;right:20px;bottom:20px;background:var(--ink);color:#fff;padding:13px 18px;border-radius:8px;z-index:20;max-width:min(360px,90vw);box-shadow:0 6px 24px #0003}
 dialog{border:0;border-radius:10px;padding:22px;max-width:360px;box-shadow:0 10px 50px #0004}dialog::backdrop{background:#0006}
 dialog p{margin:0 0 18px;white-space:pre-line}dialog div{display:flex;gap:8px;justify-content:flex-end}
@@ -106,12 +111,13 @@ dialog p{margin:0 0 18px;white-space:pre-line}dialog div{display:flex;gap:8px;ju
 @media(max-width:1380px){#trade{grid-template-columns:minmax(0,1fr) 250px 290px;grid-template-areas:"head head head" "chart book form" "hist hist hist"}
 #openlist{display:block}#list{display:none;position:fixed;z-index:10;top:56px;left:0;height:calc(100vh - 56px);width:min(340px,100vw);box-shadow:4px 0 24px #0003;border-radius:0}#list.open{display:flex}}
 @media(max-width:980px){#trade{grid-template-columns:1fr 1fr;grid-template-areas:"head head" "chart chart" "book form" "hist hist"}#chartbox{height:auto}#cv{height:380px}.stats{margin-left:0}}
-@media(max-width:560px){#trade{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:6px}main{padding:6px}header{padding:0 10px;gap:8px}header h1{font-size:16px}nav button{padding:0 8px}#conn{font-size:0}#acct{max-width:110px;padding:6px 9px}#cv{height:310px}.f{padding:10px}.ob{padding:0 6px;font-size:11.5px}#mid{padding:3px 6px;font-size:13px}#mid small{display:none}.sum{grid-template-columns:1fr 1fr}.sum div:first-child{grid-column:1/-1}}
+@media(max-width:560px){#trade{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:6px}main{padding:6px}header{padding:0 10px;gap:8px}header h1{font-size:16px}nav button{padding:0 8px}#conn{font-size:0}#acct{max-width:110px;padding:6px 9px}#cv{height:310px}.f{padding:10px}.ob{padding:0 6px;font-size:11.5px;grid-template-columns:1fr 1fr}.ob small{display:none}#mid{padding:3px 6px;font-size:13px}#mid small{display:none}.sum{grid-template-columns:1fr 1fr}.sum div:first-child{grid-column:1/-1}}
 </style>
 </head>
 <body>
 <header><h1>코인 모의거래</h1>
 <nav><button data-page="trade" class="on">거래소</button><button data-page="asset">내 자산</button></nav>
+<button id="top" title="시작 금액과 비교한 손익이에요. 누르면 내 자산으로 가요." hidden><span>총 자산 <b id="tt"></b></span><span>총 손익 <b id="tp"></b></span></button>
 <span id="conn">연결 중</span><button id="acct">로그인</button></header>
 <div class="note">연습용 가상 거래예요. 시세만 빗썸 공개 데이터이고, 빗썸이 운영하는 사이트가 아니에요. 실제 주문은 나가지 않아요.</div>
 <main>
@@ -137,6 +143,7 @@ dialog p{margin:0 0 18px;white-space:pre-line}dialog div{display:flex;gap:8px;ju
   <div class="tabs" id="sides"><button data-side="buy" class="on">매수</button><button data-side="sell">매도</button></div>
   <form class="f" id="of">
    <div class="kind" id="kinds"><button type="button" data-k="limit" class="on">지정가</button><button type="button" data-k="market">시장가</button></div>
+   <div class="cond" id="conds" role="group" aria-label="주문 조건"><button type="button" data-c="gtc" class="on" title="남은 수량은 계속 대기해요">보통</button><button type="button" data-c="ioc" title="바로 체결되는 만큼만 사고팔고 나머지는 취소해요">IOC</button><button type="button" data-c="fok" title="전부 바로 체결되지 않으면 주문하지 않아요">FOK</button><button type="button" data-c="post" title="바로 체결될 가격이면 주문하지 않아요">Post Only</button></div>
    <div class="kv"><span>주문 가능</span><b id="avail">-</b></div>
    <div class="in" id="wp"><label for="ip">가격</label><input id="ip" inputmode="decimal" autocomplete="off"><button type="button" id="pm" aria-label="가격 내리기">−</button><button type="button" id="pp" aria-label="가격 올리기">+</button></div>
    <div class="in" id="wq"><label for="iq">수량</label><input id="iq" inputmode="decimal" autocomplete="off"><em id="sym"></em></div>
@@ -218,9 +225,9 @@ load();
 addEventListener('storage',e=>{if(e.key===KEY){load();lastSig=sig();account()}});
 
 /* ---------- 상태 ---------- */
-let names={},T={},cur='KRW-BTC',book=null,ticks=[],side='buy',kind='limit',tab='all',sort='vol',dir=-1,htab='open',iv='minutes/1',page='trade',down=false,step=1000;
-let candles=[],view=80,off=0,hover=null,noMore=false,busy=false;
-const ivs=[['minutes/1','1분'],['minutes/5','5분'],['minutes/15','15분'],['minutes/60','1시간'],['minutes/240','4시간'],['days','일'],['weeks','주'],['months','월']];
+let okAt=0,names={},T={},cur='KRW-BTC',book=null,ticks=[],side='buy',kind='limit',tab='all',sort='vol',dir=-1,htab='open',iv='minutes/1',page='trade',down=false,step=1000;
+let cond='gtc',candles=[],view=80,off=0,hover=null,noMore=false,busy=false;
+const ivs=[['minutes/1','1분'],['minutes/5','5분'],['minutes/10','10분'],['minutes/15','15분'],['minutes/30','30분'],['minutes/60','1시간'],['minutes/240','4시간'],['days','일'],['weeks','주'],['months','월']];
 addEventListener('pointerdown',()=>down=true,true);for(const e of['pointerup','pointercancel'])addEventListener(e,()=>setTimeout(()=>down=false),true);
 
 let toastT;function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,4500)}
@@ -251,7 +258,7 @@ function walk(units,sd,{qty=Infinity,cash=Infinity,limit=null}){
  q=f8(q);return{q,amt};
 }
 async function submit(){
- const m=cur,sd=side,k=kind,p=num($('ip').value),q0=f8(num($('iq').value)),total=num($('it').value);
+ const m=cur,sd=side,k=kind,cd=cond,p=num($('ip').value),q0=f8(num($('iq').value)),total=num($('it').value);
  const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'up':''};
  await fresh1();
  let ob;try{ob=(await get('orderbook?markets='+m))[0].orderbook_units}catch(e){return say('호가를 받지 못해 주문하지 않았어요. 잠시 뒤 다시 눌러 주세요.',1)}
@@ -277,9 +284,14 @@ async function submit(){
   if(p*q0<MIN)return say('최소 주문 금액은 5,000원이에요.',1);
   if(sd==='buy'&&p*q0*(1+rate)>freeCash()+1)return say('주문 가능 금액이 부족해요. 수수료까지 포함해 확인해 주세요.',1);
   if(sd==='sell'&&q0>freeQty(m))return say('주문 가능 수량이 부족해요.',1);
-  const w=walk(ob,sd,{qty:q0,limit:p});if(w.q)fill(m,sd,w.q,w.amt/w.q,rate,'지정가',now);
+  const w=walk(ob,sd,{qty:q0,limit:p});
+  if(cd==='fok'&&w.q<q0-1e-8)return say('전부 바로 체결할 물량이 없어 주문하지 않았어요. (FOK)',1);
+  if(cd==='post'&&w.q)return say('바로 체결되는 가격이라 주문하지 않았어요. (Post Only)',1);
+  if(cd==='ioc'&&!w.q)return say('바로 체결할 물량이 없어 취소됐어요. (IOC)',1);
+  if(w.q)fill(m,sd,w.q,w.amt/w.q,rate,'지정가',now);
   const left=r8(q0-w.q);
-  if(left>1e-8){S.orders.unshift({id:S.id++,t:now,m,side:sd,price:p,q:q0,left,fee:rate,since:T[m]?.trade_timestamp||0});
+  if(left>1e-8&&cd==='ioc')say(qf(w.q)+'개만 체결되고 나머지 '+qf(left)+'개는 취소됐어요. (IOC)');
+  else if(left>1e-8){S.orders.unshift({id:S.id++,t:now,m,side:sd,price:p,q:q0,left,fee:rate,since:T[m]?.trade_timestamp||0});
    say((w.q?qf(w.q)+'개는 바로 체결되고 ':'')+'나머지 '+qf(left)+'개는 '+pf(p)+'원에 대기 중이에요.')}
   else say(nm+' '+qf(w.q)+'개를 평균 '+pf(w.amt/w.q)+'원에 '+(sd==='buy'?'매수':'매도')+'했어요.');
  }
@@ -321,7 +333,7 @@ function drawList(){
  const key={price:t=>t.trade_price,rate:t=>t.signed_change_rate,vol:t=>t.acc_trade_price_24h}[sort];
  const ms=Object.keys(names).filter(m=>T[m]&&(tab==='all'||(tab==='hold'?S.hold[m]:S.fav.includes(m)))&&(!q||(names[m].k+' '+m.slice(4)+' '+names[m].e).toLowerCase().includes(q))).sort((a,b)=>(key(T[a])-key(T[b]))*dir);
  for(const m of ms){const t=T[m],c=rowEl[m].children,k=cls(t.signed_change_rate);
-  c[0].className='star'+(S.fav.includes(m)?' on':'');c[2].textContent=pf(t.trade_price);c[2].className='r '+k;c[3].textContent=pc(t.signed_change_rate);c[3].className='r '+k;
+  c[0].className='star'+(S.fav.includes(m)?' on':'');c[2].textContent=pf(t.trade_price);c[2].className='r '+k;c[3].innerHTML=pc(t.signed_change_rate)+'<small class="'+k+'">'+sg(t.signed_change_price)+pf2(t.signed_change_price,t.trade_price)+'</small>';c[3].className='r '+k;
   c[4].textContent=(t.acc_trade_price_24h>=1e8?nf(t.acc_trade_price_24h/1e8)+'억':nf(t.acc_trade_price_24h/1e6)+'백만');rowEl[m].classList.toggle('on',m===cur)}
  const o=ms.join();if(o!==lastOrder&&!down){lastOrder=o;$('rows').replaceChildren(...ms.map(m=>rowEl[m]));if(!ms.length)$('rows').innerHTML='<div class="empty">'+(tab==='hold'?'보유한 코인이 없어요.':tab==='fav'?'별표를 눌러 관심 종목을 추가하세요.':'해당하는 코인이 없어요.')+'</div>'}
 }
@@ -342,10 +354,10 @@ function drawHead(){
 const pf2=(x,p)=>nf(x,digits(p));
 
 /* ---------- 호가 ---------- */
-const N=13;for(const s of['asks','bids'])$(s).innerHTML=('<button class="ob '+(s==='asks'?'ask':'bid')+'"><i></i><b></b><span class="r"></span></button>').repeat(N);
+const N=13;for(const s of['asks','bids'])$(s).innerHTML=('<button class="ob '+(s==='asks'?'ask':'bid')+'"><i></i><b></b><small></small><span class="r"></span></button>').repeat(N);
 function drawBook(){
  const u=(book||[]).slice(0,N),mx=Math.max(1e-12,...u.flatMap(x=>[x.ask_size,x.bid_size])),pr=T[cur]?.prev_closing_price||0;
- const put=(e,p,s)=>{const c=e.children;e.dataset.p=p||'';c[0].style.width=(s||0)/mx*100+'%';c[1].textContent=p?pf(p):'';c[1].className=cls(p-pr);c[2].textContent=p?nf(s,4):''};
+ const put=(e,p,s)=>{const c=e.children;e.dataset.p=p||'';c[0].style.width=(s||0)/mx*100+'%';c[1].textContent=p?pf(p):'';c[1].className=cls(p-pr);c[2].textContent=p&&pr?pc(p/pr-1):'';c[2].className=cls(p-pr);c[3].textContent=p?nf(s,s>=1000?0:4):''};
  const a=$('asks').children,b=$('bids').children;
  for(let i=0;i<N;i++){put(a[N-1-i],u[i]?.ask_price,u[i]?.ask_size);put(b[i],u[i]?.bid_price,u[i]?.bid_size)}
  if(book?.length>1){const ps=book.flatMap(x=>[x.ask_price,x.bid_price]).filter(Boolean).sort((x,y)=>x-y);let g=Infinity;for(let i=1;i<ps.length;i++){const d=ps[i]-ps[i-1];if(d>1e-9&&d<g)g=d}if(isFinite(g))step=Number(g.toPrecision(6))}
@@ -366,6 +378,18 @@ async function older(){
   if(m===cur&&i===iv){if(!d.length)noMore=true;candles=d.concat(candles);drawChart()}}catch(e){}busy=false;
 }
 const cv=$('cv');
+/* 슈퍼트렌드(10, 3) */
+let stC=null,stK='';
+function superT(){
+ const n=candles.length,L=candles[n-1],k=[n,candles[0].t,L.t,L.h,L.l,L.c].join();if(stC&&k===stK)return stC;
+ const o=Array(n).fill(null);let atr=0,up=0,dn=0,u=true;
+ for(let i=0;i<n;i++){const c=candles[i],q=candles[i-1],tr=q?Math.max(c.h-c.l,Math.abs(c.h-q.c),Math.abs(c.l-q.c)):c.h-c.l;
+  if(i<10){atr+=tr/10;if(i<9)continue}else atr=(atr*9+tr)/10;
+  const m=(c.h+c.l)/2,a=m+3*atr,b=m-3*atr;
+  if(i===9){up=a;dn=b;u=c.c>=m}else{up=a<up||q.c>up?a:up;dn=b>dn||q.c<dn?b:dn;u=u?c.c>=dn:c.c>up}
+  o[i]={u,v:u?dn:up}}
+ stK=k;return stC=o;
+}
 function drawChart(){
  const W=cv.clientWidth,H=cv.clientHeight;if(!W)return;const dp=devicePixelRatio||1;
  if(cv.width!==Math.round(W*dp)||cv.height!==Math.round(H*dp)){cv.width=Math.round(W*dp);cv.height=Math.round(H*dp)}
@@ -374,26 +398,29 @@ function drawChart(){
  const R=82,B=24,VH=(H-B)*.18,PH=H-B-VH-14,w=W-R,end=candles.length-Math.round(off),beg=Math.max(0,end-view),d=candles.slice(beg,end),bw=w/view;
  if(!d.length)return;
  let lo=Math.min(...d.map(c=>c.l)),hi=Math.max(...d.map(c=>c.h));const pad=(hi-lo||hi*.01)*.08;lo-=pad;hi+=pad;
- const y=p=>8+(hi-p)/(hi-lo)*(PH-8),mv=Math.max(...d.map(c=>c.v))||1,x=i=>w-(d.length-i-.5)*bw;
+ const TP=W>620?50:68,y=p=>TP+(hi-p)/(hi-lo)*(PH-TP),mv=Math.max(...d.map(c=>c.v))||1,x=i=>w-(d.length-i-.5)*bw;
  g.lineWidth=1;g.textAlign='left';
  for(let i=0;i<6;i++){const p=lo+(hi-lo)*(i+.5)/6,yy=Math.round(y(p))+.5;g.strokeStyle='#eef0f3';g.beginPath();g.moveTo(0,yy);g.lineTo(w,yy);g.stroke();g.fillStyle='#6b7280';g.fillText(pf(p),w+7,yy)}
  const day=/^(days|weeks|months)/.test(iv),lab=c=>day?c.k.slice(2,10).replace(/-/g,'.'):c.k.slice(5,10).replace('-','.')+' '+c.k.slice(11,16);
  g.textAlign='center';const every=Math.ceil(105/bw);for(let i=0;i<d.length;i++)if((beg+i)%every===0&&x(i)>42&&x(i)<w-42)g.fillText(lab(d[i]),x(i),H-B/2);
  d.forEach((c,i)=>{const col=c.c>=c.o?'#e02f35':'#1763d6',X=x(i),b=Math.max(1,bw*.7);g.fillStyle=g.strokeStyle=col;g.beginPath();g.moveTo(Math.round(X)+.5,y(c.h));g.lineTo(Math.round(X)+.5,y(c.l));g.stroke();
   const a=y(Math.max(c.o,c.c)),z=y(Math.min(c.o,c.c));g.fillRect(X-b/2,a,b,Math.max(1,z-a));g.globalAlpha=.35;const vh=c.v/mv*VH;g.fillRect(X-b/2,H-B-vh,b,vh);g.globalAlpha=1});
- const mas=[[5,'#16a34a'],[20,'#f59e0b'],[60,'#8b5cf6']];
+ const mas=ind.ma?[[15,'#f59e0b'],[60,'#8b5cf6']]:[];
  g.save();g.beginPath();g.rect(0,0,w,PH+4);g.clip();
  for(const[n,col]of mas){g.strokeStyle=col;g.beginPath();let s=0,on=false;for(let i=Math.max(0,beg-n+1);i<end;i++){s+=candles[i].c;if(i-n>=Math.max(0,beg-n+1))s-=candles[i-n].c;if(i>=beg&&i>=n-1){const X=x(i-beg),Y=y(s/n);on?g.lineTo(X,Y):g.moveTo(X,Y);on=true}}g.stroke()}
+ let stv=null;if(ind.st){const s=superT();g.lineWidth=2;for(let i=Math.max(beg,1);i<end;i++){const a=s[i-1],b=s[i];if(!a||!b||a.u!==b.u)continue;g.strokeStyle=b.u?'#15803d':'#9f1239';g.beginPath();g.moveTo(x(i-1-beg),y(a.v));g.lineTo(x(i-beg),y(b.v));g.stroke()}g.lineWidth=1;stv=s[end-1]}
  g.restore();
+ {g.font='11px "Malgun Gothic",sans-serif';const mark=(k,t,col,dy)=>{let j=0;d.forEach((c,i)=>{if(k==='h'?c.h>d[j].h:c.l<d[j].l)j=i});const s=t+' '+pf(d[j][k]),tw=g.measureText(s).width,X=Math.max(tw/2+4,Math.min(w-tw/2-4,x(j)));g.fillStyle=col;g.textAlign='center';g.fillText(s,X,y(d[j][k])+dy)};mark('h','최고','#e02f35',-8);mark('l','최저','#1763d6',9);g.font='12px "Malgun Gothic",sans-serif'}
  const tag=(p,col)=>{const Y=y(p);if(Y<0||Y>PH+10)return;g.setLineDash([3,3]);g.strokeStyle=col;g.beginPath();g.moveTo(0,Y);g.lineTo(w,Y);g.stroke();g.setLineDash([]);g.fillStyle=col;g.fillRect(w,Y-10,R,20);g.fillStyle='#fff';g.textAlign='left';g.fillText(pf(p),w+7,Y)};
  const h=S.hold[cur];if(h)tag(h.c/h.q,'#f37321');
  const L=candles[candles.length-1];tag(L.c,L.c>=L.o?'#e02f35':'#1763d6');
  let info=d[d.length-1];
  if(hover){const i=Math.max(0,Math.min(d.length-1,Math.floor(d.length-(w-hover.x)/bw)));info=d[i];g.strokeStyle='#9aa1ac';g.setLineDash([2,3]);g.beginPath();g.moveTo(x(i),0);g.lineTo(x(i),H-B);if(hover.y<PH){g.moveTo(0,hover.y);g.lineTo(w,hover.y)}g.stroke();g.setLineDash([]);
-  if(hover.y<PH){g.fillStyle='#1c2028';g.fillRect(w,hover.y-10,R,20);g.fillStyle='#fff';g.textAlign='left';g.fillText(pf(hi-(hover.y-8)/(PH-8)*(hi-lo)),w+7,hover.y)}}
+  if(hover.y<PH){g.fillStyle='#1c2028';g.fillRect(w,hover.y-10,R,20);g.fillStyle='#fff';g.textAlign='left';g.fillText(pf(hi-(hover.y-TP)/(PH-TP)*(hi-lo)),w+7,hover.y)}}
  g.textAlign='left';const lines=[lab(info)+'  시 '+pf(info.o)+'  고 '+pf(info.h),'저 '+pf(info.l)+'  종 '+pf(info.c)+'  거래량 '+nf(info.v,2)];
  const tx=W>620?[lines.join('  ')]:lines;tx.forEach((s,i)=>{g.fillStyle='#ffffffd9';g.fillRect(6,4+i*18,g.measureText(s).width+8,18);g.fillStyle='#1c2028';g.fillText(s,10,13+i*18)});
  let mx=10;for(const[n,col]of mas){g.fillStyle=col;const s='이평 '+n;g.fillText(s,mx,13+tx.length*18);mx+=g.measureText(s).width+12}
+ if(stv){g.fillStyle=stv.u?'#15803d':'#9f1239';g.fillText('슈퍼트렌드 '+pf(stv.v)+(stv.u?' 상승':' 하락'),mx,13+tx.length*18)}
 }
 new ResizeObserver(drawChart).observe(cv);
 let drag=null;
@@ -403,14 +430,16 @@ cv.onpointerdown=e=>{drag={x:e.clientX,o:off};cv.setPointerCapture(e.pointerId)}
 cv.onpointermove=e=>{hover=pos(e);if(drag){off=drag.o+(e.clientX-drag.x)/((cv.clientWidth-82)/view);clampOff()}drawChart()};
 cv.onpointerup=cv.onpointercancel=()=>drag=null;cv.onpointerleave=()=>{hover=null;drawChart()};
 cv.addEventListener('wheel',e=>{e.preventDefault();view=Math.round(Math.max(20,Math.min(240,view*(e.deltaY>0?1.12:.89))));clampOff();drawChart()},{passive:false});
-$('ivs').innerHTML=ivs.map(x=>'<button data-i="'+x[0]+'">'+x[1]+'</button>').join('')+'<span>끌면 이동, 휠로 확대</span>';
-const markIv=()=>all('#ivs button').forEach(b=>b.classList.toggle('on',b.dataset.i===iv));markIv();
-$('ivs').onclick=e=>{const b=e.target.closest('button');if(!b)return;iv=b.dataset.i;candles=[];off=0;noMore=false;markIv();drawChart();loadCandles()};
+$('ivs').innerHTML=ivs.map(x=>'<button data-i="'+x[0]+'">'+x[1]+'</button>').join('')+'<em></em><button data-n="ma">이평</button><button data-n="st">슈퍼트렌드</button><span>끌면 이동, 휠로 확대</span>';
+let ind={ma:true,st:true};try{ind={...ind,...JSON.parse(localStorage.getItem(KEY+'-ind')||'{}')}}catch(e){}
+const markInd=()=>all('#ivs [data-n]').forEach(b=>{b.classList.toggle('on',!!ind[b.dataset.n]);b.setAttribute('aria-pressed',!!ind[b.dataset.n])});markInd();
+const markIv=()=>all('#ivs [data-i]').forEach(b=>b.classList.toggle('on',b.dataset.i===iv));markIv();
+$('ivs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.n){ind[b.dataset.n]=!ind[b.dataset.n];try{localStorage.setItem(KEY+'-ind',JSON.stringify(ind))}catch(e){}markInd();drawChart();return}iv=b.dataset.i;candles=[];off=0;noMore=false;markIv();drawChart();loadCandles()};
 
 /* ---------- 주문창 ---------- */
 function calc(src){
  const mk=kind==='market',buy=side==='buy',p=mk?(T[cur]?.trade_price||0):num($('ip').value);
- $('wp').hidden=mk;$('wq').hidden=mk&&buy;$('wt').hidden=mk&&!buy;
+ $('conds').hidden=$('wp').hidden=mk;$('wq').hidden=mk&&buy;$('wt').hidden=mk&&!buy;
  if(!mk){if(src==='t'){const t=num($('it').value);$('iq').value=p&&t?qf(f8(t/p)):''}
   else if(src){const q=num($('iq').value);$('it').value=p&&q?nf(Math.round(p*q)):''}}
  const amt=mk?(buy?num($('it').value):num($('iq').value)*p):p*num($('iq').value),fee=amt*S.fee;
@@ -427,6 +456,8 @@ $('pct').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=par
  else{const t=Math.floor(freeCash()*r/(1+S.fee));if(kind==='market'){$('it').value=nf(t);calc()}else{const p=num($('ip').value);if(p){$('iq').value=qf(f8(t/p));calc('q')}}}};
 $('sides').onclick=e=>{const b=e.target.closest('button');if(!b)return;side=b.dataset.side;all('#sides button').forEach(x=>x.classList.toggle('on',x===b));$('iq').value=$('it').value='';$('msg').textContent='';calc()};
 $('kinds').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;all('#kinds button').forEach(x=>x.classList.toggle('on',x===b));$('iq').value=$('it').value='';calc()};
+const condT={gtc:'',ioc:'IOC: 바로 체결되는 만큼만 거래하고 나머지는 취소해요.',fok:'FOK: 전부 바로 체결되지 않으면 주문하지 않아요.',post:'Post Only: 바로 체결될 가격이면 주문하지 않아요.'};
+$('conds').onclick=e=>{const b=e.target.closest('button');if(!b)return;cond=b.dataset.c;all('#conds button').forEach(x=>x.classList.toggle('on',x===b));$('msg').className='sub';$('msg').textContent=condT[cond]};
 $('of').onsubmit=async e=>{e.preventDefault();if($('go').disabled)return;$('go').disabled=true;try{await submit()}finally{$('go').disabled=false}};
 $('book').onclick=e=>{const b=e.target.closest('.ob');if(b?.dataset.p){$('ip').value=pf(+b.dataset.p);if(kind==='market')all('#kinds button')[0].click();calc('p')}};
 
@@ -435,12 +466,27 @@ const nm=m=>'<b>'+esc(names[m]?.k||symOf(m))+'</b> <span class="sub">'+esc(symOf
 const sd=s=>'<span class="'+(s==='buy'?'up':'down')+'">'+(s==='buy'?'매수':'매도')+'</span>';
 const table=(h,rows,none)=>rows.length?'<table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>':'<div class="empty">'+none+'</div>';
 const openT=()=>table(['시간','코인','구분','주문 가격','주문 수량','미체결 수량',''],S.orders.map(o=>[tm(o.t),nm(o.m),sd(o.side),pf(o.price),qf(o.q),qf(o.left),'<button class="btn" data-x="'+Number(o.id)+'">취소</button>']),'대기 중인 주문이 없어요.');
-const doneT=n=>table(['시간','코인','구분','방식','체결 가격','수량','금액','수수료','실현 손익'],S.trades.slice(0,n).map(t=>[tm(t.t),nm(t.m),sd(t.side),esc(t.how),pf(t.price),qf(t.q),won(t.amt),won(t.fee),t.pl==null?'-':'<span class="'+cls(t.pl)+'">'+sg(t.pl)+won(t.pl)+'</span>']),'아직 체결된 주문이 없어요.');
+const doneT=n=>table(['시간','코인','구분','평가 손익','실현 손익','체결 가격','수량','금액','수수료','방식'],((l)=>S.trades.slice(0,n).map((t,i)=>[tm(t.t),nm(t.m),sd(t.side),'<span data-e="'+i+'">'+evT(t,l[i])+'</span>',t.pl==null?'-':'<span class="'+cls(t.pl)+'">'+sg(t.pl)+won(t.pl)+'</span>',pf(t.price),qf(t.q),won(t.amt),won(t.fee),esc(t.how)]))(lots(n)),'아직 체결된 주문이 없어요.');
 function drawHist(){$('hbody').innerHTML=htab==='open'?openT():htab==='done'?doneT(30):table(['시간','체결 가격','수량','금액'],ticks.map(t=>[tm(t.timestamp).slice(6),'<span class="'+(t.ask_bid==='BID'?'up':'down')+'">'+pf(t.trade_price)+'</span>',nf(t.trade_volume,8),won(t.trade_price*t.trade_volume)]),'체결 정보를 기다리는 중이에요.')}
+/* 매수 건별로 아직 들고 있는 수량(매도하면 모든 매수분이 같은 비율로 줄어든다고 봄) */
+function lots(n){
+ const q={},f={},o=[];
+ for(let i=0;i<Math.min(n,S.trades.length);i++){const t=S.trades[i],m=t.m;if(!(m in q)){q[m]=S.hold[m]?.q||0;f[m]=1}
+  if(t.side==='sell'){const b=q[m]+t.q;f[m]*=b>0?q[m]/b:0;q[m]=b}else{o[i]=t.q*f[m];q[m]=Math.max(0,q[m]-t.q)}}
+ return o;
+}
+const evT=(t,left)=>{if(t.side!=='buy')return'-';if(!(left>1e-8))return'<span class="sub">매도 완료</span>';const p=T[t.m]?.trade_price;if(!p)return'-';const g=left*(p-t.price);return'<span class="'+cls(Math.round(g))+'">'+sg(Math.round(g))+won(g)+' ('+pc(p/t.price-1)+')</span>'};
+function paintEv(){const c=all('[data-e]').filter(e=>e.offsetParent);if(!c.length)return;const l=lots(300);for(const e of c){const i=+e.dataset.e,t=S.trades[i];if(t){const s=evT(t,l[i]);if(e.innerHTML!==s)e.innerHTML=s}}}
+function paintTop(){
+ if(!okAt)return;let v=S.cash;for(const m in S.hold)v+=T[m]?S.hold[m].q*T[m].trade_price:S.hold[m].c;
+ const g=v-S.start;$('top').hidden=false;$('tt').textContent=won(v);$('tp').textContent=sg(Math.round(g))+won(g)+' ('+pc(g/S.start)+')';$('tp').className=cls(Math.round(g));
+}
+$('top').onclick=()=>showPage('asset');
 function values(){
  const h=S.hold[cur],p=T[cur]?.trade_price;
  $('hq').textContent=h?qf(h.q):'-';$('ha').textContent=h?pf(h.c/h.q)+'원':'-';
  const g=h&&p?h.q*p-h.c:0;$('hp').textContent=h&&p?sg(g)+won(g)+' ('+pc(g/h.c)+')':'-';$('hp').className=cls(g);
+ paintTop();paintEv();
  if(page!=='asset'||down)return;
  let ev=0,cost=0;const rows=Object.entries(S.hold).map(([m,h])=>{const p=T[m]?.trade_price,v=p?h.q*p:h.c,g=v-h.c;ev+=v;cost+=h.c;return[v,[nm(m),qf(h.q),pf(h.c/h.q),p?pf(p):'-',won(h.c),won(v),'<span class="'+cls(g)+'">'+sg(g)+won(g)+'</span>','<span class="'+cls(g)+'">'+pc(g/h.c)+'</span>','<button class="btn" data-go="'+esc(m)+'">거래</button>']]}).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
  const tot=S.cash+ev,all=tot-S.start,un=ev-cost;
@@ -451,9 +497,9 @@ function account(){drawHist();$('aopen').innerHTML=openT();$('adone').innerHTML=
 document.addEventListener('click',e=>{const x=e.target.closest('[data-x]'),g=e.target.closest('[data-go]');
  if(x){load();S.orders=S.orders.filter(o=>o.id!==+x.dataset.x);save();account();toast('주문을 취소했어요.')}
  if(g)pick(g.dataset.go)});
-function showPage(p){page=p;$('trade').hidden=p!=='trade';$('asset').hidden=p!=='asset';all('nav button').forEach(b=>b.classList.toggle('on',b.dataset.page===p));values()}
+function showPage(p){page=p;$('trade').hidden=p!=='trade';$('asset').hidden=p!=='asset';all('nav button').forEach(b=>b.classList.toggle('on',b.dataset.page===p));values();paintEv()}
 all('nav button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
-$('htabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;htab=b.dataset.h;all('#htabs button').forEach(x=>x.classList.toggle('on',x===b));drawHist()};
+$('htabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;htab=b.dataset.h;all('#htabs button').forEach(x=>x.classList.toggle('on',x===b));drawHist();paintEv()};
 $('ltabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.l;all('#ltabs button').forEach(x=>x.classList.toggle('on',x===b));drawList2()};
 const drawList2=()=>{down=false;lastOrder='-';drawList()};
 all('.mhead button').forEach(b=>b.onclick=()=>{if(sort===b.dataset.s)dir=-dir;else{sort=b.dataset.s;dir=-1}all('.mhead button').forEach(x=>x.classList.toggle('on',x===b));drawList2()});
@@ -471,7 +517,6 @@ $('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f
  if(!valid(s))return toast('이 사이트의 백업 파일이 아니에요.');if(await ask('지금 기록을 백업 내용으로 바꿀까요?')){S=s;save();caught=false;await catchup().catch(()=>{});account();toast('백업을 불러왔어요.')}};
 
 /* ---------- 시세 받기 ---------- */
-let okAt=0;
 async function pollAll(){
  try{const ms=Object.keys(names),d=[];for(let i=0;i<ms.length;i+=100)d.push(get('ticker?markets='+ms.slice(i,i+100).join()));
   for(const t of (await Promise.all(d)).flat())T[t.market]=t;okAt=Date.now();
@@ -512,7 +557,7 @@ const aes=a=>crypto.subtle.importKey('raw',unb64(a.ek),'AES-GCM',false,['encrypt
 async function seal(a,s,at){
  const key=await aes(a);let n=s.trades.length;
  for(;;){
-  const body=await pipe(new TextEncoder().encode(JSON.stringify({at,s:{...s,trades:s.trades.slice(0,n)}})),new CompressionStream('gzip'));
+  const body=await pipe(new TextEncoder().encode(JSON.stringify({at,s:{...s,trades:s.trades.slice(0,n),cut:!!s.cut||n<s.trades.length}})),new CompressionStream('gzip'));
   const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,body)),o=new Uint8Array(12+ct.length);
   o.set(iv);o.set(ct,12);const content=b64(o);
   if(content.length<=MAXLEN||n<20)return CPSign.sign({kind:KIND,created_at:at,tags:[['d',TAG]],content},unb64(a.sk));
@@ -560,7 +605,7 @@ function take(o,ev){
  load();
  if(m.dirty&&(S.mod||0)>(o.s.mod||0)){lsSet(MK,{at:o.at,dirty:true});if(ready)later(200);return}
  const last=o.s.trades[o.s.trades.length-1],old=S.trades;
- S=o.s;if(last&&m.at)S.trades=S.trades.concat(old.filter(t=>t.t<last.t)).slice(0,3000);
+ S=o.s;if(last&&m.at&&o.s.cut)S.trades=S.trades.concat(old.filter(t=>t.t<last.t)).slice(0,3000);
  lastSig=sig();lsSet(MK,{at:o.at,dirty:false});write();caught=false;account();
 }
 function later(ms){clearTimeout(pushT);pushT=setTimeout(()=>push().catch(()=>{}),ms)}
