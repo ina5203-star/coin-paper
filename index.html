@@ -47,8 +47,8 @@ main{max-width:1680px;margin:auto;padding:10px}
 .stats{display:flex;flex-wrap:wrap;gap:4px 20px;margin-left:auto;font-size:13px}
 .stats span{color:var(--sub);margin-right:6px}
 #openlist{display:none;border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-weight:700}
-.bar{display:flex;gap:2px;padding:7px 10px;border-bottom:1px solid var(--line);align-items:center;overflow-x:auto;white-space:nowrap}
-.bar button{flex:none;padding:5px 10px;border-radius:5px;color:var(--sub);font-weight:700;font-size:13px}
+.bar::-webkit-scrollbar{display:none}.bar{scrollbar-width:none;height:46px;display:flex;gap:2px;padding:7px 10px;border-bottom:1px solid var(--line);align-items:center;overflow-x:auto;white-space:nowrap}
+.bar button{flex:none;padding:5px 8px;border-radius:5px;color:var(--sub);font-weight:700;font-size:13px}
 .bar button.on{background:var(--ink);color:#fff}
 .bar em{width:1px;height:16px;background:var(--line);margin:0 6px;flex:none}.bar [data-n].on{background:#fff3ea;color:#b4500b}
 .bar span{margin-left:auto;font-size:12px;color:var(--sub);padding-left:10px}
@@ -84,7 +84,7 @@ main{max-width:1680px;margin:auto;padding:10px}
 #go{width:100%;height:48px;border-radius:7px;color:#fff;font-weight:800;font-size:16px;margin-top:10px;background:var(--up)}
 #go.sell{background:var(--down)}
 #msg{min-height:38px;margin:8px 0 0;font-size:13px}
-#hist .tabs button{flex:none;padding:11px 16px}
+#hist .tabs i{font-style:normal;color:#b4500b}#hist .tabs button{flex:none;padding:11px 16px}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
 th{font-weight:400;color:var(--sub);background:var(--soft);text-align:right;padding:8px 14px}
@@ -108,6 +108,7 @@ dialog p{margin:0 0 18px;white-space:pre-line}dialog div{display:flex;gap:8px;ju
 #adlg{width:min(360px,92vw)}#adlg div{display:block}#adlg .tabs{display:flex;margin-bottom:14px}#adlg label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
 #adlg input{width:100%;height:44px;border:1px solid #cfd4dc;border-radius:6px;padding:0 11px;font-size:16px}#adlg p{margin:10px 0 0;font-size:13px}#amsg.up{font-weight:700}#adlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}#ago{background:var(--ink);color:#fff}#ago:disabled{opacity:.5}
 [hidden]{display:none!important}
+@media(max-width:1750px){.bar span{display:none}}
 @media(max-width:1380px){#trade{grid-template-columns:minmax(0,1fr) 250px 290px;grid-template-areas:"head head head" "chart book form" "hist hist hist"}
 #openlist{display:block}#list{display:none;position:fixed;z-index:10;top:56px;left:0;height:calc(100vh - 56px);width:min(340px,100vw);box-shadow:4px 0 24px #0003;border-radius:0}#list.open{display:flex}}
 @media(max-width:980px){#trade{grid-template-columns:1fr 1fr;grid-template-areas:"head head" "chart chart" "book form" "hist hist"}#chartbox{height:auto}#cv{height:380px}.stats{margin-left:0}}
@@ -158,7 +159,7 @@ dialog p{margin:0 0 18px;white-space:pre-line}dialog div{display:flex;gap:8px;ju
    <div class="kv"><span>평가 손익</span><b id="hp">-</b></div>
   </form>
  </section>
- <section id="hist" class="card"><div class="tabs" id="htabs"><button data-h="open" class="on">미체결</button><button data-h="done">체결 내역</button><button data-h="ticks">실시간 체결</button></div><div class="scroll" id="hbody"></div></section>
+ <section id="hist" class="card"><div class="tabs" id="htabs"><button data-h="open" class="on">미체결 <i></i></button><button data-h="done">체결 내역 <i></i></button><button data-h="ticks">실시간 체결</button></div><div class="scroll" id="hbody"></div></section>
 </div>
 <div id="asset" hidden>
  <section class="card sum" id="sum"></section>
@@ -295,9 +296,9 @@ async function submit(){
    say((w.q?qf(w.q)+'개는 바로 체결되고 ':'')+'나머지 '+qf(left)+'개는 '+pf(p)+'원에 대기 중이에요.')}
   else say(nm+' '+qf(w.q)+'개를 평균 '+pf(w.amt/w.q)+'원에 '+(sd==='buy'?'매수':'매도')+'했어요.');
  }
- S.seen=now;save();$('iq').value=$('it').value='';calc();account();
+ S.seen=now;save();setH(S.orders[0]?.t===now?'open':'done');$('iq').value=$('it').value='';calc();account();
 }
-function done(o,t){fill(o.m,o.side,o.left,o.price,o.fee,'지정가',t);S.orders=S.orders.filter(x=>x.id!==o.id);toast((names[o.m]?.k||symOf(o.m))+' '+(o.side==='buy'?'매수':'매도')+' 주문이 '+pf(o.price)+'원에 체결됐어요.')}
+function done(o,t){fill(o.m,o.side,o.left,o.price,o.fee,'지정가',t);S.orders=S.orders.filter(x=>x.id!==o.id);if(htab==='open'&&!S.orders.length)setH('done');toast((names[o.m]?.k||symOf(o.m))+' '+(o.side==='buy'?'매수':'매도')+' 주문이 '+pf(o.price)+'원에 체결됐어요.')}
 const hit=(o,lo,hi)=>o.side==='buy'?lo<=o.price:hi>=o.price;
 function match(){
  if(!caught)return;load();let n=0;
@@ -467,7 +468,7 @@ const sd=s=>'<span class="'+(s==='buy'?'up':'down')+'">'+(s==='buy'?'매수':'�
 const table=(h,rows,none)=>rows.length?'<table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>':'<div class="empty">'+none+'</div>';
 const openT=()=>table(['시간','코인','구분','주문 가격','주문 수량','미체결 수량',''],S.orders.map(o=>[tm(o.t),nm(o.m),sd(o.side),pf(o.price),qf(o.q),qf(o.left),'<button class="btn" data-x="'+Number(o.id)+'">취소</button>']),'대기 중인 주문이 없어요.');
 const doneT=n=>table(['시간','코인','구분','평가 손익','실현 손익','체결 가격','수량','금액','수수료','방식'],((l)=>S.trades.slice(0,n).map((t,i)=>[tm(t.t),nm(t.m),sd(t.side),'<span data-e="'+i+'">'+evT(t,l[i])+'</span>',t.pl==null?'-':'<span class="'+cls(t.pl)+'">'+sg(t.pl)+won(t.pl)+'</span>',pf(t.price),qf(t.q),won(t.amt),won(t.fee),esc(t.how)]))(lots(n)),'아직 체결된 주문이 없어요.');
-function drawHist(){$('hbody').innerHTML=htab==='open'?openT():htab==='done'?doneT(30):table(['시간','체결 가격','수량','금액'],ticks.map(t=>[tm(t.timestamp).slice(6),'<span class="'+(t.ask_bid==='BID'?'up':'down')+'">'+pf(t.trade_price)+'</span>',nf(t.trade_volume,8),won(t.trade_price*t.trade_volume)]),'체결 정보를 기다리는 중이에요.')}
+function drawHist(){const c=all('#htabs i');c[0].textContent=S.orders.length||'';c[1].textContent=S.trades.length?nf(S.trades.length):'';$('hbody').innerHTML=htab==='open'?openT():htab==='done'?doneT(30):table(['시간','체결 가격','수량','금액'],ticks.map(t=>[tm(t.timestamp).slice(6),'<span class="'+(t.ask_bid==='BID'?'up':'down')+'">'+pf(t.trade_price)+'</span>',nf(t.trade_volume,8),won(t.trade_price*t.trade_volume)]),'체결 정보를 기다리는 중이에요.')}
 /* 매수 건별로 아직 들고 있는 수량(매도하면 모든 매수분이 같은 비율로 줄어든다고 봄) */
 function lots(n){
  const q={},f={},o=[];
@@ -499,7 +500,8 @@ document.addEventListener('click',e=>{const x=e.target.closest('[data-x]'),g=e.t
  if(g)pick(g.dataset.go)});
 function showPage(p){page=p;$('trade').hidden=p!=='trade';$('asset').hidden=p!=='asset';all('nav button').forEach(b=>b.classList.toggle('on',b.dataset.page===p));values();paintEv()}
 all('nav button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
-$('htabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;htab=b.dataset.h;all('#htabs button').forEach(x=>x.classList.toggle('on',x===b));drawHist();paintEv()};
+function setH(k){htab=k;all('#htabs button').forEach(x=>x.classList.toggle('on',x.dataset.h===k));drawHist();paintEv()}
+$('htabs').onclick=e=>{const b=e.target.closest('button');if(b)setH(b.dataset.h)};
 $('ltabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.l;all('#ltabs button').forEach(x=>x.classList.toggle('on',x===b));drawList2()};
 const drawList2=()=>{down=false;lastOrder='-';drawList()};
 all('.mhead button').forEach(b=>b.onclick=()=>{if(sort===b.dataset.s)dir=-dir;else{sort=b.dataset.s;dir=-1}all('.mhead button').forEach(x=>x.classList.toggle('on',x===b));drawList2()});
@@ -532,7 +534,7 @@ async function boot(){
  catch(e){return setTimeout(boot,3000)}
  buildRows();let m='KRW-BTC';try{m=localStorage.getItem(KEY+'-last')||m}catch(e){}if(names[m])cur=m;
  if(acct)await within(openSync(),7000);
- await pollAll();pick(cur);
+ await pollAll();if(!S.orders.length&&S.trades.length)setH('done');pick(cur);
  setTimeout(()=>loop(pollAll,1500),1500);loop(pollCur,1000);loop(loadCandles,3000);
 }
 /* ---------- 계정과 동기화 ----------
