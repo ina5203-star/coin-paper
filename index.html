@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>/* 폰에서도 기본은 PC와 같은 화면. 헤더의 버튼으로 폰 전용 화면과 바꿀 수 있다 */
-(function(){var d=document.documentElement,v='pc';if(!(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=760))return;
+(function(){var d=document.documentElement,v='pc';if(!(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=1100))return;
 try{v=localStorage.getItem('coin-paper-v1-view')||'pc'}catch(e){}d.classList.add('phone');if(v==='pc'){d.classList.add('pcv');document.querySelector('meta[name=viewport]').content='width=1400'}})()</script>
 <title>코인 모의거래</title>
 <style>
@@ -502,7 +502,8 @@ function drawChart(){
  let lo=Math.min(...d.map(c=>c.l)),hi=Math.max(...d.map(c=>c.h));const pad=(hi-lo||hi*.01)*.08;lo-=pad;hi+=pad;
  const TP=W>620?34:52,y=p=>TP+(hi-p)/(hi-lo)*(PH-TP),mv=Math.max(...d.map(c=>c.v))||1,x=i=>w-(d.length-i-.5)*bw;
  g.lineWidth=1;g.textAlign='left';
- for(let i=0;i<6;i++){const p=lo+(hi-lo)*(i+.5)/6,yy=Math.round(y(p))+.5;g.strokeStyle='#eef0f3';g.beginPath();g.moveTo(0,yy);g.lineTo(w,yy);g.stroke();g.fillStyle='#6b7280';g.fillText(pf(p),w+7,yy)}
+ const raw=(hi-lo)/6,mag=10**Math.floor(Math.log10(raw)),st=Math.max([1,2,5,10].find(k=>k*mag>=raw*.999)*mag,10**-digits(hi));
+ for(let k=Math.ceil(lo/st);k*st<hi;k++){const p=k*st,yy=Math.round(y(p))+.5;g.strokeStyle='#eef0f3';g.beginPath();g.moveTo(0,yy);g.lineTo(w,yy);g.stroke();g.fillStyle='#6b7280';g.fillText(pf(p),w+7,yy)}
  const day=/^(days|weeks|months)/.test(iv),lab=c=>day?c.k.slice(2,10).replace(/-/g,'.'):c.k.slice(5,10).replace('-','.')+' '+c.k.slice(11,16);
  g.textAlign='center';const every=Math.ceil(105/bw);for(let i=0;i<d.length;i++)if((beg+i)%every===0&&x(i)>42&&x(i)<w-42)g.fillText(lab(d[i]),x(i),H-B/2);
  d.forEach((c,i)=>{const col=c.c>=c.o?'#e02f35':'#1763d6',X=x(i),b=Math.max(1,bw*.7);g.fillStyle=g.strokeStyle=col;g.beginPath();g.moveTo(Math.round(X)+.5,y(c.h));g.lineTo(Math.round(X)+.5,y(c.l));g.stroke();
@@ -936,6 +937,15 @@ $('oout').onclick=async()=>{
  const g=lsGet(GK);S=valid(g)?g:fresh(1e7);lsSet(GK,null);write();caught=false;account();drawList2();paint('로그아웃했어요.');
 };
 {const a=lsGet(AK);if(a&&a.id&&a.sk&&a.ek){acct=a;lastSig=sig()}paint()}
+/* 새 버전이 올라오면 브라우저가 기억한 예전 화면 대신 새 화면을 연다. 입력 중이면 건드리지 않는다 */
+const VER='7a36e65546';
+async function checkVer(){
+ try{const v=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();
+  if(!/^[0-9a-f]{10}$/.test(v)||v===VER||location.search==='?v='+v)return;
+  if(document.querySelector('dialog[open]')||$('it').value||$('iq').value||/INPUT/.test(document.activeElement?.tagName))return;
+  location.replace(location.pathname+'?v='+v)}catch(e){}
+}
+checkVer();setInterval(()=>{if(document.visibilityState==='visible')checkVer()},180000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVer()});
 boot();
 }
 </script>
