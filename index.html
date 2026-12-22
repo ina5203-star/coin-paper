@@ -136,6 +136,13 @@ body.mlist #trade{display:block;height:100%}body.mlist #trade>:not(#list){displa
 body.mlist #list{display:flex;position:static;width:100%;height:100%;box-shadow:none;border-radius:8px}
 .mlist .mrow,.mlist .mhead{grid-template-columns:28px minmax(0,1fr) 92px 70px 62px;padding:8px 12px 8px 6px}.mlist .mrow{font-size:14px}.mlist .star{width:28px;height:38px}
 .mlist #q{font-size:16px}}
+#memo{padding:12px 14px 16px}.mbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 10px}.mbar .by{margin:0 0 0 auto;width:190px}#mttl{font-size:15px}#msave{margin-left:auto;font-size:12.5px}
+.mi{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr) auto;gap:14px;width:100%;text-align:left;padding:12px 8px;border-top:1px solid #f1f2f4;align-items:center}.mi:hover{background:var(--soft)}.mi .mt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mcv{display:block;width:100%;height:340px;border:1px solid var(--line);border-radius:6px}#mtr{display:flex;flex-wrap:wrap;gap:5px 20px;margin:10px 2px 14px;font-size:13px}#mlab{display:block;font-size:13px;margin-bottom:5px}
+#mtext{display:block;width:100%;min-height:170px;resize:vertical;border:1px solid #cfd4dc;border-radius:6px;padding:12px;font:inherit;font-size:15px;line-height:1.65;color:inherit;margin-bottom:12px}#mtext:focus{outline:0;border-color:var(--ink)}
+#mimgs{display:flex;flex-wrap:wrap;gap:10px}.mim{position:relative;height:170px;min-width:110px;border:1px solid var(--line);border-radius:6px;overflow:hidden;display:grid;place-items:center}.mim img{display:block;height:170px;max-width:100%;object-fit:contain}.mdel{position:absolute;right:5px;top:5px;width:28px;height:28px;border-radius:50%;background:#1c2028cc;color:#fff;font-size:17px;line-height:1}
+#mdlg{max-width:94vw;padding:10px;zoom:1!important}#mdlg img{display:block;max-width:90vw;max-height:84vh}#mdlg p{margin:8px 0 0;text-align:center}
+@media(max-width:760px){.mi{grid-template-columns:minmax(0,1fr) auto}.mi .mt{grid-column:1/-1;grid-row:2}#mcv{height:280px}#mtext{font-size:16px}}
 </style>
 </head>
 <body>
@@ -202,7 +209,15 @@ fit();addEventListener('resize',fit);document.body.appendChild(f);setInterval(fu
    <div class="kv"><span>평가 손익</span><b id="hp">-</b></div>
   </form>
  </section>
- <section id="hist" class="card"><div class="tabs" id="htabs"><button data-h="open" class="on">미체결 <i></i></button><button data-h="done">보유 코인 <i></i></button><button data-h="ticks">실시간 체결</button></div><div class="scroll" id="hbody"></div></section>
+ <section id="hist" class="card"><div class="tabs" id="htabs"><button data-h="open" class="on">미체결 <i></i></button><button data-h="done">보유 코인 <i></i></button><button data-h="ticks">실시간 체결</button><button data-h="memo">메모 <i></i></button></div><div class="scroll" id="hbody"></div>
+ <div id="memo" hidden>
+  <div id="mlv"><div class="mbar"><button class="btn" id="mnew"></button><div class="by" id="mfil"><button data-f="all">전체</button><button data-f="cur">이 코인만</button></div></div><div id="mitems"></div></div>
+  <div id="med" hidden><div class="mbar"><button class="btn" id="mback">‹ 목록</button><span id="mttl"></span><span id="msave" class="sub" role="status"></span><button class="btn" id="mshot">지금 차트로 바꾸기</button><button class="btn" id="mrm">삭제</button></div>
+   <canvas id="mcv" aria-label="메모에 담은 차트와 내 매매 시점"></canvas><div id="mtr"></div>
+   <label for="mtext" class="sub" id="mlab">왜 들어갔는지, 어디서 익절·손절할지 자유롭게 적어 보세요</label>
+   <textarea id="mtext" maxlength="8000" placeholder="예: 340원 저항을 거래량과 함께 뚫어서 진입. 350 익절, 318 손절."></textarea>
+   <div class="mbar"><button class="btn" id="madd">＋ 사진 넣기</button><span class="sub">스크린샷을 복사해서 여기에 붙여넣어도 돼요</span><input type="file" id="mfile" accept="image/*" multiple hidden></div><div id="mimgs"></div></div>
+ </div></section>
 </div>
 <div id="asset" hidden>
  <section class="card sum" id="sum"></section>
@@ -218,6 +233,7 @@ fit();addEventListener('resize',fit);document.body.appendChild(f);setInterval(fu
  </div></section>
 </div>
 </main>
+<dialog id="mdlg"><img id="mbig" alt="메모 사진 크게 보기"><p class="sub">누르면 닫혀요</p></dialog>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg"><p id="dt"></p><div><button class="btn" id="dn">취소</button><button class="btn" id="dy">확인</button></div></dialog>
 <dialog id="adlg"><div class="tabs" id="atabs"><button type="button" data-a="in" class="on">로그인</button><button type="button" data-a="up">계정 만들기</button></div>
@@ -589,7 +605,7 @@ $('tools').onclick=async e=>{const b=e.target.closest('button');if(!b)return;con
  else if(k==='del'){if(sel>=0)return drop();if(ruler||pend){ruler=pend=null}else if(mine().length&&await ask((names[cur]?.k||'')+' 차트에 그은 선 '+mine().length+'개를 모두 지울까요?\n하나만 지우려면 취소하고 그 선을 누른 뒤 지우기를 누르세요.')){delete lines[cur];saveDraw()}else if(!mine().length)toast('지울 선이 없어요.')}
  else{tool=tool===k?null:k;pend=ruler=null;sel=-1}
  markTools();drawChart()};
-addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName)||document.querySelector('dialog[open]'))return;if(e.key==='Escape')wipe();if((e.key==='Delete'||e.key==='Backspace')&&sel>=0){e.preventDefault();drop()}});
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||document.querySelector('dialog[open]'))return;if(e.key==='Escape')wipe();if((e.key==='Delete'||e.key==='Backspace')&&sel>=0){e.preventDefault();drop()}});
 const finish=()=>{const f={a:pend.a,b:pend.b};if(pend.tool==='line'){lines[cur]=[...mine(),f];sel=lines[cur].length-1;saveDraw()}else ruler=f;pend=null;tool=null;markTools()};
 cv.onpointerdown=e=>{
  if(e.button||!geo||!candles.length)return;const m=pos(e);cv.setPointerCapture(e.pointerId);
@@ -683,10 +699,10 @@ const doneT=n=>table(['시간','코인','구분','평가 손익','실현 손익'
 /* 지금 들고 있는 코인. 반올림으로 남은 1원 미만 조각은 뺀다 */
 const held=()=>Object.keys(S.hold).filter(m=>S.hold[m].q*(T[m]?.trade_price||S.hold[m].c/S.hold[m].q)>=1);
 function holdT(){
- const l=held().map(m=>{const h=S.hold[m],p=T[m]?.trade_price,v=p?h.q*p:h.c,g=v-h.c-buyFee(m),k=cls(Math.round(g));return[v,[nm(m),'<span class="'+k+'">'+sg(Math.round(g))+won(g)+' ('+pc(g/h.c)+')</span>',p?pf(p):'-',pf(h.c/h.q),qf(h.q),won(h.c),won(v),'<button class="btn" data-sell="'+esc(m)+'" title="매도 주문창을 열어요. 바로 팔리지는 않아요">매도 주문</button>']]}).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+ const l=held().map(m=>{const h=S.hold[m],p=T[m]?.trade_price,v=p?h.q*p:h.c,g=v-h.c-buyFee(m),k=cls(Math.round(g));return[v,[nm(m),'<span class="'+k+'">'+sg(Math.round(g))+won(g)+' ('+pc(g/h.c)+')</span>',p?pf(p):'-',pf(h.c/h.q),qf(h.q),won(h.c),won(v),'<button class="btn" data-sell="'+esc(m)+'" title="매도 주문창을 열어요. 바로 팔리지는 않아요">매도 주문</button> <button class="btn" data-memo="'+esc(m)+'">메모</button>']]}).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
  return table(['코인','평가 손익','현재가','매수 평균가','보유 수량','매수 금액','평가 금액',''],l,'보유한 코인이 없어요. 지난 매수·매도 기록은 내 자산에서 볼 수 있어요.');
 }
-function drawHist(){const c=all('#htabs i');c[0].textContent=S.orders.length||'';const n=held().length;c[1].textContent=n?nf(n):'';$('hbody').innerHTML=htab==='open'?openT():htab==='done'?holdT():table(['시간','체결 가격','수량','금액'],ticks.map(t=>[tm(t.timestamp).slice(6),'<span class="'+(t.ask_bid==='BID'?'up':'down')+'">'+pf(t.trade_price)+'</span>',nf(t.trade_volume,8),won(t.trade_price*t.trade_volume)]),'체결 정보를 기다리는 중이에요.')}
+function drawHist(){const c=all('#htabs i');c[0].textContent=S.orders.length||'';const n=held().length;c[1].textContent=n?nf(n):'';c[2].textContent=mlive().length||'';const mm=htab==='memo';$('memo').hidden=!mm;$('hbody').hidden=mm;if(mm)return;$('hbody').innerHTML=htab==='open'?openT():htab==='done'?holdT():table(['시간','체결 가격','수량','금액'],ticks.map(t=>[tm(t.timestamp).slice(6),'<span class="'+(t.ask_bid==='BID'?'up':'down')+'">'+pf(t.trade_price)+'</span>',nf(t.trade_volume,8),won(t.trade_price*t.trade_volume)]),'체결 정보를 기다리는 중이에요.')}
 /* 같은 주문이 나눠 체결되면 한 줄로 합친다. 매수분은 아직 들고 있는 수량(left)도 구한다
    (매도하면 모든 매수분이 같은 비율로 줄어든다고 봄). 주문 번호가 없는 예전 기록은 같은 가격의 지정가가 10분 안에 이어지면 합친다. */
 function rows(){
@@ -712,15 +728,16 @@ function values(){
  const h=S.hold[cur],p=T[cur]?.trade_price;
  $('hq').textContent=h?qf(h.q):'-';$('hc').textContent=h?won(h.c):'-';if(h&&p)setNum($('hv'),Math.round(h.q*p),won(h.q*p));else{$('hv')._v=null;$('hv').textContent='-'}$('ha').textContent=h?pf(h.c/h.q)+'원':'-';
  const g=h&&p?h.q*p-h.c-buyFee(cur):0;$('hp').textContent=h&&p?sg(g)+won(g)+' ('+pc(g/h.c)+')':'-';$('hp').className=cls(g);
- paintTop();paintEv();if(page==='trade'&&htab==='done'&&!down)drawHist();
+ paintTop();paintEv();if(page==='trade'&&htab==='done'&&!down)drawHist();if(page==='trade'&&htab==='memo'&&!down){const x=mopen&&memos.get(mopen);if(!x)drawMemos();else $('mttl').innerHTML='<b>'+esc(x.n)+'</b> <span class="sub">'+tm(x.t).slice(0,11)+'에 씀</span> '+mpl(x)}
  if(page!=='asset'||down)return;
  let ev=0,cost=0,un=0;const rows=Object.entries(S.hold).map(([m,h])=>{const p=T[m]?.trade_price,v=p?h.q*p:h.c,g=v-h.c-buyFee(m);un+=g;ev+=v;cost+=h.c;return[v,[nm(m),qf(h.q),pf(h.c/h.q),p?pf(p):'-',won(h.c),won(v),'<span class="'+cls(g)+'">'+sg(g)+won(g)+'</span>','<span class="'+cls(g)+'">'+pc(g/h.c)+'</span>','<button class="btn" data-go="'+esc(m)+'">거래</button>']]}).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
  const tot=S.cash+ev,all=tot-S.start;
  $('sum').innerHTML='<div><span>총 보유 자산</span><b>'+won(tot)+'</b><span class="'+cls(all)+'">시작 금액 대비 '+sg(all)+won(all)+' ('+pc(all/S.start)+')</span></div><div><span>보유 원화</span><b>'+won(S.cash)+'</b><span>주문 가능 '+won(freeCash())+'</span></div><div><span>코인 평가 금액</span><b>'+won(ev)+'</b><span>매수 금액 '+won(cost)+'</span></div><div><span>평가 손익</span><b class="'+cls(un)+'">'+sg(un)+won(un)+'</b><span>'+(cost?pc(un/cost):'0.00%')+'</span></div>';
  $('holds').innerHTML=table(['코인','보유 수량','매수 평균가','현재가','매수 금액','평가 금액','평가 손익','수익률',''],rows,'보유한 코인이 없어요. 거래소에서 첫 매수를 해보세요.');
 }
-function account(){drawHist();$('aopen').innerHTML=openT();$('adone').innerHTML=doneT(300);$('sfee').value=String(S.fee);values();calc();drawList();drawChart()}
+function account(){for(const x of mlive())if(memoSyncTrades(x))touch(x);if(htab==='memo')drawMemos();drawHist();$('aopen').innerHTML=openT();$('adone').innerHTML=doneT(300);$('sfee').value=String(S.fee);values();calc();drawList();drawChart()}
 document.addEventListener('click',e=>{const x=e.target.closest('[data-x]'),g=e.target.closest('[data-go]'),sl=e.target.closest('[data-sell]');
+ const me=e.target.closest('[data-memo]');if(me){const l=mlive().find(x=>x.m===me.dataset.memo&&x.t>=(memoTrades({m:x.m,t:Date.now()})[0]?.t||0));if(l){if(cur!==l.m)pick(l.m);openMemo(l.id)}else newMemo(me.dataset.memo);return}
  if(sl){pick(sl.dataset.sell);all('#sides button')[1].click();$('form').scrollIntoView({block:'nearest'})}
  if(x){load();S.orders=S.orders.filter(o=>o.id!==+x.dataset.x);save();account();toast('주문을 취소했어요.')}
  const tr=!x&&!sl&&!g&&e.target.closest('#hbody tr,#holds tr')?.querySelector('[data-go]'),to=g||tr;
@@ -739,7 +756,7 @@ addEventListener('popstate',()=>{if(slim.matches)showPage('list')});
 slim.addEventListener('change',()=>{if(!slim.matches&&onList())showPage('trade')});
 all('nav button').forEach(b=>b.onclick=()=>b.dataset.page==='list'?toList():showPage(b.dataset.page));
 function setH(k){htab=k;all('#htabs button').forEach(x=>x.classList.toggle('on',x.dataset.h===k));drawHist();paintEv()}
-$('htabs').onclick=e=>{const b=e.target.closest('button');if(b)setH(b.dataset.h)};
+$('htabs').onclick=e=>{const b=e.target.closest('button');if(b){setH(b.dataset.h);if(b.dataset.h==='memo')drawMemos()}};
 $('ltabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.l;all('#ltabs button').forEach(x=>x.classList.toggle('on',x===b));drawList2()};
 const drawList2=()=>{down=false;lastOrder='-';drawList()};
 all('.mhead button').forEach(b=>b.onclick=()=>{if(sort===b.dataset.s)dir=-dir;else{sort=b.dataset.s;dir=-1}all('.mhead button').forEach(x=>x.classList.toggle('on',x===b));drawList2()});
@@ -751,10 +768,10 @@ document.addEventListener('click',e=>{if(!e.target.closest('#list'))$('list').cl
 $('sfee').onchange=()=>{load();S.fee=+$('sfee').value;save();calc()};
 $('scash').oninput=()=>comma($('scash'));
 $('reset').onclick=async()=>{const c=Math.floor(num($('scash').value));if(c<MIN)return toast('시작 금액은 5,000원 이상으로 적어 주세요.');if(await ask('보유 코인과 거래 내역을 모두 지우고 '+won(c)+'으로 다시 시작할까요?\n되돌릴 수 없어요.')){const f=S.fav,r=S.fee;S=fresh(c);S.fav=f;S.fee=r;save();account();toast('새로 시작했어요.')}};
-$('exp').onclick=()=>{const a=document.createElement('a'),d=new Date();a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='모의거래_백업_'+d.getFullYear()+two(d.getMonth()+1)+two(d.getDate())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('exp').onclick=async()=>{const mems=await memoDump().catch(()=>[]);const a=document.createElement('a'),d=new Date();a.href=URL.createObjectURL(new Blob([JSON.stringify({...S,memos:mems})],{type:'application/json'}));a.download='모의거래_백업_'+d.getFullYear()+two(d.getMonth()+1)+two(d.getDate())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 $('imp').onclick=()=>$('file').click();
 $('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;let s;try{s=JSON.parse(await f.text())}catch(e){}
- if(!valid(s))return toast('이 사이트의 백업 파일이 아니에요.');if(await ask('지금 기록을 백업 내용으로 바꿀까요?')){S=s;save();caught=false;await catchup().catch(()=>{});account();toast('백업을 불러왔어요.')}};
+ if(!valid(s))return toast('이 사이트의 백업 파일이 아니에요.');if(await ask('지금 기록을 백업 내용으로 바꿀까요?')){const ml=Array.isArray(s.memos)?s.memos:[];delete s.memos;S=s;await memoRestore(ml).catch(()=>{});save();caught=false;await catchup().catch(()=>{});account();toast('백업을 불러왔어요.')}};
 
 /* ---------- 시세 받기 ---------- */
 async function pollAll(){
@@ -771,7 +788,7 @@ async function boot(){
  try{for(const x of await get('market/all?isDetails=true'))if(x.market.startsWith('KRW-'))names[x.market]={k:x.korean_name,e:x.english_name||'',w:x.market_warning==='CAUTION'}}
  catch(e){return setTimeout(boot,3000)}
  buildRows();let m='KRW-BTC';try{m=localStorage.getItem(KEY+'-last')||m}catch(e){}if(names[m])cur=m;
- if(acct)await within(openSync(),7000);
+ await within(memoScope(),3000);if(acct)await within(openSync(),7000);
  await pollAll();if(!S.orders.length&&S.trades.length)setH('done');pick(cur);if(slim.matches)showPage('list');listUp=true;
  setTimeout(()=>loop(pollAll,1500),1500);loop(pollCur,1000);loop(loadCandles,3000);loop(pollLabels,60000);
 }
@@ -811,13 +828,14 @@ async function unseal(a,ev){
 }
 /* 릴레이 연결 하나. on(ev)로 새 기록을 알리고 eose에서 첫 조회가 끝난다. */
 function connect(url,a,on){
- const r={url,ok:false,done:null,at:0,wait:{},ws:null};
+ const r={url,ok:false,done:null,at:0,wait:{},subs:{},ws:null};
  r.done=new Promise(res=>{const end=v=>{r.ok=v;res(v)};let w;
   try{w=r.ws=new WebSocket(url)}catch(e){return end(false)}
   const t=setTimeout(()=>{end(false);w.close()},8000);
   w.onopen=()=>w.send(JSON.stringify(['REQ','s',{kinds:[KIND],authors:[CPSign.pub(unb64(a.sk))],'#d':[TAG]}]));
   let chain=Promise.resolve();
   w.onmessage=m=>{let d;try{d=JSON.parse(m.data)}catch(e){return}
+   if(d[0]!=='OK'&&d[1]!=='s'){r.subs[d[1]]?.(d);return}
    if(d[0]==='EVENT')chain=chain.then(async()=>{const o=await unseal(a,d[2]);if(o){r.at=Math.max(r.at,o.at);await on(o,d[2])}});
    else if(d[0]==='EOSE')chain=chain.then(()=>{clearTimeout(t);end(true)});
    else if(d[0]==='CLOSED'){clearTimeout(t);end(false)}
@@ -899,7 +917,7 @@ function openSync(){
  ready=false;hang(socks);const a=acct,list=socks=RELAYS.map(u=>connect(u,a,take));
  opening=(async()=>{
   const n=await settle(list);if(a!==acct)return;
-  syncOk=n>0;ready=true;paint();if(n)idMark(a.id).catch(()=>{});
+  syncOk=n>0;ready=true;paint();if(n){idMark(a.id).catch(()=>{});memoOpen(list)}
   if(n){
    /* 뒤처진 서버에 최신본을 채우고, 오래된 기록은 새로 올려 보존한다 */
    if(meta().dirty||!best||Date.now()/1000-best.at>5*86400)await push();
@@ -948,6 +966,7 @@ $('af').onsubmit=async e=>{
    load();lsSet(GK,S);S=got.o.s;
   }
   acct=a;lsSet(AK,a);best={at:got.o.at,ev:got.ev};lastSig=sig();lsSet(MK,{at:got.o.at,dirty:false});write();caught=false;
+  await memoScope(up?'guest':'');
   $('adlg').close();$('apw').value=$('apw2').value='';account();drawList2();syncOk=true;paint(up?'계정을 만들었어요. 다른 기기에서도 같은 아이디로 로그인하세요.':'로그인했어요.');openSync();
  }catch(err){fail('문제가 생겼어요. 잠시 뒤 다시 눌러 주세요.')}
  finally{hang(list);$('ago').disabled=false}
@@ -956,15 +975,175 @@ $('oout').onclick=async()=>{
  $('odlg').close();
  if(meta().dirty){await push().catch(()=>{});if(meta().dirty&&!await ask('아직 서버에 올라가지 않은 기록이 있어요. 지금 로그아웃하면 그 기록은 사라져요.\n그래도 로그아웃할까요?'))return}
  clearTimeout(pushT);acct=null;ready=false;best=null;hang(socks);socks=[];lsSet(AK,null);lsSet(MK,null);
- const g=lsGet(GK);S=valid(g)?g:fresh(1e7);lsSet(GK,null);write();caught=false;account();drawList2();paint('로그아웃했어요.');
+ const g=lsGet(GK);S=valid(g)?g:fresh(1e7);lsSet(GK,null);write();caught=false;account();drawList2();paint('로그아웃했어요.');memoScope();
 };
 {const a=lsGet(AK);if(a&&a.id&&a.sk&&a.ek){acct=a;lastSig=sig()}paint()}
+/* ---------- 메모(매매일지) ----------
+   메모마다 그때의 차트(봉 데이터)와 내 체결을 담는다. 글과 사진은 이 기기의 IndexedDB에 저장하고,
+   로그인했으면 암호화해서 거래 기록과 같은 저장 서버로 맞춘다. 사진은 줄여서 조각으로 올리고 볼 때 받아온다. */
+const DEV=Math.random().toString(36).slice(2,9),MT='coin-paper-memo',IT='coin-paper-img',IMGMAX=150000,CH=40000;
+const idb=(()=>{let p;const op=()=>p||(p=new Promise((ok,no)=>{const r=indexedDB.open('coin-paper-memo',1);r.onupgradeneeded=()=>{r.result.createObjectStore('memo');r.result.createObjectStore('img')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
+ return async(st,mode,fn)=>{const db=await op();return new Promise((ok,no)=>{const t=db.transaction(st,mode),q=fn(t.objectStore(st));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)})}})();
+let memos=new Map(),mopen=null,mfil='all',mscope='guest',mT=0,mpT=0,mpush=false,urls={};
+const scopeOf=a=>a?CPSign.pub(unb64(a.sk)).slice(0,24):'guest',mk=id=>mscope+'|'+id,rng=s=>IDBKeyRange.bound(s+'|',s+'|\uffff');
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const mlive=()=>[...memos.values()].filter(x=>!x.del).sort((a,b)=>b.t-a.t);
+const mput=x=>idb('memo','readwrite',s=>s.put(x,mk(x.id))).catch(()=>toast('메모를 저장하지 못했어요. 브라우저의 저장 공간을 확인해 주세요.'));
+async function memoScope(from){
+ mopen=null;mscope=scopeOf(acct);for(const k in urls)URL.revokeObjectURL(urls[k]);urls={};
+ try{
+  if(from==='guest'&&mscope!=='guest'){for(const st of['memo','img']){const ks=await idb(st,'readonly',s=>s.getAllKeys(rng('guest'))),vs=await idb(st,'readonly',s=>s.getAll(rng('guest')));
+   for(let i=0;i<ks.length;i++){const v=vs[i];if(st==='memo')v.dirty=true;await idb(st,'readwrite',s=>{s.put(v,mscope+'|'+ks[i].split('|')[1]);return s.delete(ks[i])})}}}
+  memos=new Map((await idb('memo','readonly',s=>s.getAll(rng(mscope)))).map(x=>[x.id,x]));
+ }catch(e){memos=new Map()}
+ drawMemos();drawHist();
+}
+/* 이 메모가 다루는 매매 구간: 메모를 쓸 때 들고 있던 코인의 첫 매수부터 다 팔 때까지. 안 들고 있었으면 방금(1시간 안) 끝난 매매나 그다음 매매 */
+function memoTrades(x){
+ const g=rows().filter(r=>r.m===x.m).reverse(),seg=[];let q=0,c=null;
+ for(const r of g){if(!c){c={s:r.lt,e:Infinity,l:[]};seg.push(c);q=0}c.l.push(r);q+=r.side==='buy'?r.q:-r.q;if(q*(r.amt/r.q)<1){c.e=r.t;c=null}}
+ const p=seg.filter(s=>s.e<=x.t),z=p[p.length-1],s=seg.find(s=>s.s<=x.t&&s.e>x.t)||(z&&x.t-z.e<36e5?z:null)||seg.find(s=>s.s>x.t);
+ return s?s.l.map(r=>({k:r.lt+r.side,t:r.lt,s:r.side,p:Number((r.amt/r.q).toPrecision(9)),q:r.q,a:Math.round(r.amt),pl:r.pl==null?null:Math.round(r.pl)})):[];
+}
+function memoSyncTrades(x){const n=memoTrades(x),old=x.tr||[];if(!n.length)return false;const m=new Map(old.map(t=>[t.k,t]));for(const t of n)m.set(t.k,t);const l=[...m.values()].sort((a,b)=>a.t-b.t);if(JSON.stringify(l)===JSON.stringify(old))return false;x.tr=l;return true}
+function touch(x){x.u=Math.max(Date.now(),(x.u||0)+1000);x.b=x.syn||0;x.pt=x.bt;x.d=DEV;x.dirty=true;mput(x);if(acct){clearTimeout(mpT);mpT=setTimeout(pushMemos,1500)}}
+const pack=(l)=>l.map(c=>[c.t,c.o,c.h,c.l,c.c,Number(c.v.toPrecision(5))]);
+function snap(x){
+ const end=candles.length-Math.round(off);let beg=Math.max(0,end-view);const tr=memoTrades(x);if(tr.length){const i=Math.floor(idxOf(tr[0].t));if(i>0&&i-15<beg)beg=Math.max(0,i-15)}
+ beg=Math.max(beg,end-300);x.iv=iv;x.c=pack(candles.slice(beg,end));
+}
+async function newMemo(m){
+ if(m!==cur)pick(m);for(let i=0;i<30&&!candles.length;i++)await new Promise(r=>setTimeout(r,200));
+ if(cur!==m)return;if(!candles.length)return toast('차트를 아직 못 받았어요. 잠시 뒤 다시 눌러 주세요.');
+ const x={id:newId(),m,n:names[m]?.k||symOf(m),t:Date.now(),u:0,text:'',imgs:[],tr:[]};snap(x);memoSyncTrades(x);memos.set(x.id,x);touch(x);openMemo(x.id);setTimeout(()=>$('mtext').focus({preventScroll:true}),50);
+}
+function openMemo(id){const x=memos.get(id);if(!x||x.del)return;mopen=id;if(memoSyncTrades(x))touch(x);if(htab!=='memo')setH('memo');drawMemos();$('mtext').value=x.text;$('msave').textContent='';$('hist').scrollIntoView({block:'nearest'})}
+const mpl=x=>{const last=x.tr?.[x.tr.length-1];if(!last)return'';const sold=x.tr.filter(t=>t.pl!=null).reduce((a,t)=>a+t.pl,0),b=x.tr.reduce((a,t)=>a+(t.s==='buy'?t.q:-t.q),0),on=b*last.p>=1&&S.hold[x.m]&&T[x.m];
+ const h=S.hold[x.m],v=on?h.q*T[x.m].trade_price-h.c-buyFee(x.m)+sold:sold;return'<b class="'+cls(Math.round(v))+'">'+(on?'지금 ':'실현 ')+sg(Math.round(v))+won(v)+'</b>'};
+function drawMemos(){
+ const l=mlive().filter(x=>mfil==='all'||x.m===cur),x=mopen&&memos.get(mopen);$('mlv').hidden=!!x;$('med').hidden=!x;
+ $('mnew').textContent='＋ '+(names[cur]?.k||'')+' 메모 쓰기';all('#mfil button').forEach(b=>b.classList.toggle('on',b.dataset.f===mfil));
+ if(!x){$('mitems').innerHTML=l.length?l.map(x=>'<button class="mi" data-mid="'+esc(x.id)+'"><span><b>'+esc(x.n)+'</b> <span class="sub">'+tm(x.t).slice(0,11)+(x.imgs.length?' · 사진 '+x.imgs.length+'장':'')+'</span></span><span class="mt">'+(esc(x.text.trim().split('\n')[0])||'<span class="sub">아직 적은 내용이 없어요</span>')+'</span><span>'+mpl(x)+'</span></button>').join(''):'<div class="empty">왜 샀는지, 어디서 팔지 적어 두세요.<br>메모를 쓰면 지금 차트와 내가 산 시점이 함께 담겨요.</div>';return}
+ $('mttl').innerHTML='<b>'+esc(x.n)+'</b> <span class="sub">'+tm(x.t).slice(0,11)+'에 씀</span> '+mpl(x);
+ $('mtr').innerHTML=(x.tr||[]).slice(-12).map(t=>'<span><b class="'+(t.s==='buy'?'up':'down')+'">'+(t.s==='buy'?'매수':'매도')+'</b> '+tm(t.t).slice(0,11)+' · '+pf(t.p)+'원 · '+won(t.a)+(t.pl!=null?' · 손익 <b class="'+cls(t.pl)+'">'+sg(t.pl)+won(t.pl)+'</b>':'')+'</span>').join('')||'<span class="sub">아직 산 기록이 없어요. 사면 자동으로 표시돼요.</span>';
+ drawMemoChart();drawImgs();
+}
+/* 담아 둔 차트 위에 내 매수·매도 시점을 그린다 */
+function drawMemoChart(){
+ const x=mopen&&memos.get(mopen),e=$('mcv'),W=e.clientWidth,H=e.clientHeight;if(!x||!W||!x.c?.length)return;const dp=Math.max(2,devicePixelRatio||1);e.width=W*dp;e.height=H*dp;
+ const g=e.getContext('2d');g.scale(dp,dp);g.fillStyle='#fff';g.fillRect(0,0,W,H);g.font='12px "Malgun Gothic",sans-serif';g.textBaseline='middle';
+ const d=x.c,R=78,B=24,w=W-R,VH=(H-B)*.14,PB=H-B-VH-30,TP=44,bw=w/d.length,ms=x.iv==='days'?864e5:x.iv==='weeks'?6048e5:x.iv==='months'?2592e6:+x.iv.split('/')[1]*6e4;
+ const inr=(x.tr||[]).filter(t=>t.t>=d[0][0]&&t.t<d[d.length-1][0]+ms);
+ let lo=Math.min(...d.map(c=>c[3]),...inr.map(t=>t.p)),hi=Math.max(...d.map(c=>c[2]),...inr.map(t=>t.p));const pd=(hi-lo||hi*.01)*.06;lo-=pd;hi+=pd;
+ const y=p=>TP+(hi-p)/(hi-lo)*(PB-TP),X=i=>(i+.5)*bw,mv=Math.max(...d.map(c=>c[5]))||1;
+ g.textAlign='left';for(let i=0;i<5;i++){const p=lo+(hi-lo)*(i+.5)/5,yy=Math.round(y(p))+.5;g.strokeStyle='#eef0f3';g.beginPath();g.moveTo(0,yy);g.lineTo(w,yy);g.stroke();g.fillStyle='#6b7280';g.fillText(pf(p),w+6,yy)}
+ const day=/^(days|weeks|months)/.test(x.iv),lab=t=>day?tm(t).slice(0,5):tm(t).slice(0,11);g.textAlign='center';const ev=Math.ceil(105/bw);d.forEach((c,i)=>{if(i%ev===Math.floor(ev/2)&&X(i)>40&&X(i)<w-40)g.fillText(lab(c[0]),X(i),H-B/2)});
+ d.forEach((c,i)=>{const col=c[4]>=c[1]?'#e02f35':'#1763d6',b=Math.max(1,bw*.7),a=y(Math.max(c[1],c[4])),z=y(Math.min(c[1],c[4]));g.fillStyle=g.strokeStyle=col;g.globalAlpha=.75;g.beginPath();g.moveTo(X(i),y(c[2]));g.lineTo(X(i),y(c[3]));g.stroke();g.fillRect(X(i)-b/2,a,b,Math.max(1,z-a));g.globalAlpha=.3;const v=c[5]/mv*VH;g.fillRect(X(i)-b/2,H-B-v,b,v);g.globalAlpha=1});
+ g.textAlign='left';g.fillStyle='#1c2028';g.fillText(x.n+' · '+(ivs.find(v=>v[0]===x.iv)?.[1]||'')+'봉',8,13);
+ const used=[],edge=[0,0];(x.tr||[]).forEach(t=>{
+  const buy=t.s==='buy',col=buy?'#b91c1c':'#1746a2',bef=t.t<d[0][0],aft=t.t>=d[d.length-1][0]+ms;let i=0;while(i<d.length-1&&d[i+1][0]<=t.t)i++;
+  const s=(bef?'◀ ':'')+(buy?'매수 ':'매도 ')+pf(t.p)+' · '+lab(t.t)+(aft?' ▶':''),tw=g.measureText(s).width+12,px=bef?4:aft?w-4:X(i),py=bef||aft?TP-8:y(t.p);
+  if(!bef&&!aft){g.strokeStyle=col;g.setLineDash([4,3]);g.beginPath();g.moveTo(px,TP-14);g.lineTo(px,H-B);g.stroke();g.setLineDash([]);g.fillStyle=col;g.beginPath();const k=buy?1:-1;g.moveTo(px,py);g.lineTo(px-6,py+11*k);g.lineTo(px+6,py+11*k);g.fill();g.strokeStyle='#fff';g.stroke()}
+  if(used.length>=14||(bef||aft)&&(edge[bef?0:1]++>=3))return;const bx=Math.max(2,Math.min(w-tw-2,bef?2:aft?w-tw-2:px-tw/2));let by=bef||aft?TP-16:py+(buy?22:-22);for(let n=0;n<12&&used.some(u=>Math.abs(u.y-by)<19&&bx<u.r+3&&bx+tw>u.x-3);n++)by+=buy?20:-20;by=Math.max(28,Math.min(H-B-10,by));
+  used.push({x:bx,r:bx+tw,y:by});g.fillStyle=col;g.fillRect(bx,by-9,tw,18);g.fillStyle='#fff';g.textAlign='left';g.fillText(s,bx+6,by);
+ });
+}
+new ResizeObserver(drawMemoChart).observe($('mcv'));
+/* 사진 */
+async function shrink(f){
+ const im=await createImageBitmap(f);let k=Math.min(1,1440/Math.max(im.width,im.height)),q=.82;
+ for(let i=0;i<12;i++){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(b.size<=IMGMAX||i===11)return{b,w:c.width,h:c.height};q>.55?q-=.12:k*=.8}
+}
+async function addImgs(fs){
+ const x=mopen&&memos.get(mopen);if(!x)return;
+ for(const f of fs){if(!/^image\//.test(f.type))continue;if(x.imgs.length>=5){toast('사진은 메모 하나에 5장까지 넣을 수 있어요.');break}
+  try{const r=await shrink(f),id=newId();await idb('img','readwrite',s=>s.put(r.b,mk(id)));x.imgs.push({id,w:r.w,h:r.h});touch(x)}catch(e){toast('이 사진은 넣지 못했어요. 다른 파일로 해보세요.')}}
+ if(mopen===x.id)drawImgs();
+}
+async function imgUrl(im){
+ if(urls[im.id])return urls[im.id];let b=await idb('img','readonly',s=>s.get(mk(im.id))).catch(()=>null);
+ if(!b&&acct&&im.n){const sc=mscope;b=await fetchImg(im);if(b&&sc===mscope)idb('img','readwrite',s=>s.put(b,mk(im.id))).catch(()=>{})}
+ return b?urls[im.id]=URL.createObjectURL(b):null;
+}
+function drawImgs(){
+ const x=memos.get(mopen);if(!x)return;const box=$('mimgs'),key=x.id+x.imgs.map(i=>i.id+(i.n||'')).join();if(box._k===key)return;box._k=key;box.innerHTML='';
+ for(const im of x.imgs){const e=document.createElement('div');e.className='mim';e.innerHTML='<span class="sub">불러오는 중</span>';box.append(e);
+  imgUrl(im).then(u=>{if(!u){e.innerHTML='<span class="sub">아직 못 받았어요</span>';box._k='';}else{e.innerHTML='<button type="button"><img alt="메모에 넣은 사진"></button>';e.querySelector('img').src=u;e.querySelector('button').onclick=()=>{$('mbig').src=u;$('mdlg').showModal()}}
+   const d=document.createElement('button');d.type='button';d.className='mdel';d.textContent='×';d.setAttribute('aria-label','사진 빼기');d.onclick=async()=>{if(!await ask('이 사진을 메모에서 뺄까요?'))return;x.imgs=x.imgs.filter(i=>i.id!==im.id);(x.gone=x.gone||[]).push([im.id,im.n||0]);idb('img','readwrite',s=>s.delete(mk(im.id))).catch(()=>{});touch(x);drawImgs()};e.append(d)})}
+}
+/* 동기화 */
+async function sealB(a,u8){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await aes(a),u8)),o=new Uint8Array(12+c.length);o.set(iv);o.set(c,12);return b64(o)}
+async function openB(a,s){const u=unb64(s);return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},await aes(a),u.slice(12)))}
+const liveS=()=>socks.filter(r=>r.ws?.readyState===1);
+async function put1(a,d,t,content,at){const ev=CPSign.sign({kind:KIND,created_at:at,tags:[['d',d],['t',t]],content},unb64(a.sk));return{ev,ok:(await Promise.all(liveS().map(r=>r.send(ev)))).filter(Boolean).length}}
+const raw=new Map();
+async function pushMemos(){
+ if(!acct||!ready||mpush)return;mpush=true;const a=acct;
+ try{for(const x of [...memos.values()].filter(x=>x.dirty)){
+  if(a!==acct)break;const at=Math.floor(x.u/1000),u=x.u;let fine=true;
+  for(const im of x.del?[]:x.imgs)if(!im.n){const b=await idb('img','readonly',s=>s.get(mk(im.id)));if(!b)continue;const s=await sealB(a,new Uint8Array(await b.arrayBuffer())),n=Math.ceil(s.length/CH);let ok=true;for(let i=0;i<n&&ok;i++)ok=(await put1(a,IT+':'+im.id+':'+i,IT,s.slice(i*CH,i*CH+CH),at)).ok>0;if(ok)im.n=n;else fine=false}
+  if(!fine)continue;
+  for(const[id,n]of x.gone||[])for(let i=0;i<n;i++)await put1(a,IT+':'+id+':'+i,IT,'',at+1);
+  const text0=x.text,{dirty,gone,syn,bt,pt,...o}=x,z=await sealB(a,await pipe(new TextEncoder().encode(JSON.stringify(o)),new CompressionStream('gzip'))),r=await put1(a,MT+':'+x.id,MT,z,at);
+  if(r.ok&&a===acct){raw.set(x.id,{u,ev:r.ev});delete x.gone;x.syn=u;x.bt=text0;if(x.u===u)x.dirty=false;else{x.b=u;x.pt=text0}mput(x);if(mopen===x.id)$('msave').textContent='저장됨 · 계정에 올라감'}
+ }}catch(e){}finally{mpush=false}
+ if(acct&&[...memos.values()].some(x=>x.dirty)){clearTimeout(mpT);mpT=setTimeout(pushMemos,8000)}
+}
+function memoOpen(list){
+ const a=acct,has=new Map();raw.clear();
+ for(const r of list){if(!r.ok||r.ws?.readyState!==1)continue;const seen={};has.set(r,seen);
+  r.subs.m=async d=>{if(d[0]!=='EVENT')return;try{
+   const o=JSON.parse(new TextDecoder().decode(await pipe(await openB(a,d[2].content),new DecompressionStream('gzip'))));if(a!==acct||!o.id||!o.u)return;seen[o.id]=Math.max(seen[o.id]||0,o.u);
+   const k=raw.get(o.id);if(!k||o.u>k.u)raw.set(o.id,{u:o.u,ev:d[2]});const my=memos.get(o.id),op=mopen===o.id;if(my&&o.u===my.syn)return;
+   if(my&&op&&mtT){my.text=$('mtext').value;my.dirty=true}
+   /* 같은 판에서 갈라진 글이면(다른 기기가 동시에 고침) 합친다. 한쪽만 고쳤으면 고친 쪽을 쓴다 */
+   const split=my&&!my.del&&!o.del&&o.d!==DEV&&(my.dirty?o.u>(my.syn||0):o.b===my.b&&o.b!=null);
+   if(!split&&my&&my.u>=o.u)return;
+   o.syn=o.u;o.bt=o.text;let again=false;
+   if(split){
+    if(my.text!==o.text&&my.text!==my.pt){const[p,q]=my.u<o.u?[my.text,o.text]:[o.text,my.text];o.text=o.text===my.pt||my.text.includes(o.text)?my.text:o.text.includes(my.text)?o.text:p+'\n\n--- 다른 기기에서 쓴 내용 ---\n'+q}
+    const ids=new Set(o.imgs.map(i=>i.id));for(const i of my.imgs)if(!ids.has(i.id)&&(!i.n||my.dirty))o.imgs.push(i);
+    again=o.text!==o.bt||o.imgs.length!==ids.size;o.u=Math.max(o.u,my.u);if(my.gone)o.gone=my.gone}
+   memos.set(o.id,o);if(again)touch(o);else mput(o);
+   if(op){if(o.del)mopen=null;else if($('mtext').value!==o.text){const e=$('mtext'),p=e.selectionStart;e.value=o.text;if(document.activeElement===e)e.setSelectionRange(p,p)}}
+   clearTimeout(mT);mT=setTimeout(()=>{drawMemos();drawHist()},120)}catch(e){}};
+  r.ws.send(JSON.stringify(['REQ','m',{kinds:[KIND],authors:[CPSign.pub(unb64(a.sk))],'#t':[MT],limit:500}]));
+ }
+ setTimeout(()=>{if(a!==acct)return;pushMemos();for(const[r,seen]of has)for(const[id,k]of raw)if((seen[id]||0)<k.u)r.send(k.ev)},4000);
+}
+async function fetchImg(im){
+ const a=acct,ds=Array.from({length:im.n},(_,i)=>IT+':'+im.id+':'+i);
+ for(const r of liveS()){const id='i'+newId(),got={};await new Promise(res=>{const t=setTimeout(res,7000);r.subs[id]=d=>{if(d[0]==='EVENT'){const k=d[2].tags.find(t=>t[0]==='d')?.[1];got[k]=d[2].content}else{clearTimeout(t);res()}};r.ws.send(JSON.stringify(['REQ',id,{kinds:[KIND],authors:[CPSign.pub(unb64(a.sk))],'#d':ds}]))});
+  delete r.subs[id];try{r.ws.send(JSON.stringify(['CLOSE',id]))}catch(e){}
+  if(ds.every(d=>got[d]))try{return new Blob([await openB(a,ds.map(d=>got[d]).join(''))],{type:'image/jpeg'})}catch(e){}}
+ return null;
+}
+/* 백업에 메모와 사진도 함께 담는다 */
+async function memoDump(){const o=[];for(const x of mlive()){const{dirty,gone,syn,bt,pt,b,d,...m}=x;m.data=[];for(const im of x.imgs){const u=await imgUrl(im);m.data.push(u?b64(new Uint8Array(await (await fetch(u)).arrayBuffer())):null)}o.push(m)}return o}
+async function memoRestore(l){for(const m of l){if(!m||!m.id||!m.m||!Array.isArray(m.imgs))continue;const{data=[],...x}=m;x.id=String(x.id).replace(/\W/g,'');x.text=String(x.text||'');x.n=String(x.n||symOf(x.m));for(let i=0;i<x.imgs.length;i++)if(data[i]){delete x.imgs[i].n;await idb('img','readwrite',s=>s.put(new Blob([unb64(data[i])],{type:'image/jpeg'}),mk(x.imgs[i].id))).catch(()=>{})}
+ const my=memos.get(x.id);if(my){x.u=my.u;x.syn=my.syn}memos.set(x.id,x);touch(x)}drawMemos();drawHist()}
+/* 화면 */
+$('mnew').onclick=()=>newMemo(cur);
+$('mfil').onclick=e=>{const b=e.target.closest('button');if(b){mfil=b.dataset.f;drawMemos()}};
+$('mitems').onclick=e=>{const b=e.target.closest('[data-mid]');if(b)openMemo(b.dataset.mid)};
+$('mback').onclick=()=>{mopen=null;drawMemos()};
+let mtT=0;$('mtext').oninput=()=>{const id=mopen,x=memos.get(id);if(!x)return;x.text=$('mtext').value;$('msave').textContent='저장 중…';clearTimeout(mtT);mtT=setTimeout(()=>{mtT=0;const x=memos.get(id);if(!x||x.del)return;touch(x);$('msave').textContent=acct?'이 기기에 저장됨':'저장됨'},500)};
+$('mtext').onblur=()=>{const x=memos.get(mopen);if(x&&mtT){clearTimeout(mtT);mtT=0;touch(x)}};
+$('mshot').onclick=async()=>{const x=memos.get(mopen);if(!x)return;if(!await ask('메모의 차트를 지금 차트로 바꿀까요?\n지금 보고 있는 봉과 구간이 담겨요.'))return;if(cur!==x.m){pick(x.m);for(let i=0;i<30&&!candles.length;i++)await new Promise(r=>setTimeout(r,200))}if(!candles.length)return;snap(x);memoSyncTrades(x);touch(x);drawMemos()};
+$('mrm').onclick=async()=>{const x=memos.get(mopen);if(!x||!await ask('이 메모를 지울까요? 되돌릴 수 없어요.'))return;for(const im of x.imgs)idb('img','readwrite',s=>s.delete(mk(im.id))).catch(()=>{});
+ const y={id:x.id,m:x.m,n:x.n,t:x.t,u:x.u,text:'',imgs:[],del:true,gone:[...(x.gone||[]),...x.imgs.map(i=>[i.id,i.n||0])]};memos.set(x.id,y);mopen=null;touch(y);drawMemos();drawHist()};
+$('madd').onclick=()=>$('mfile').click();$('mfile').onchange=()=>{const f=[...$('mfile').files];$('mfile').value='';addImgs(f)};
+$('med').addEventListener('paste',e=>{const f=[...e.clipboardData?.files||[]].filter(f=>/^image\//.test(f.type));if(f.length){e.preventDefault();addImgs(f)}});
+$('med').addEventListener('dragover',e=>e.preventDefault());$('med').addEventListener('drop',e=>{if(e.dataTransfer?.files.length){e.preventDefault();addImgs([...e.dataTransfer.files])}});
+$('mdlg').onclick=()=>$('mdlg').close();
+
 /* 새 버전이 올라오면 브라우저가 기억한 예전 화면 대신 새 화면을 연다. 입력 중이면 건드리지 않는다 */
-const VER='a395744aff';
+const VER='148aaa4cc4';
 async function checkVer(){
  try{const v=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();
   if(!/^[0-9a-f]{10}$/.test(v)||v===VER||new URLSearchParams(location.search).get('v')===v)return;
-  if(document.querySelector('dialog[open]')||$('it').value||$('iq').value||/INPUT/.test(document.activeElement?.tagName))return;
+  if(document.querySelector('dialog[open]')||$('it').value||$('iq').value||/INPUT|TEXTAREA/.test(document.activeElement?.tagName))return;
   (window.top!==window?top:window).location.replace(location.pathname+'?v='+v)}catch(e){}
 }
 checkVer();setInterval(()=>{if(document.visibilityState==='visible')checkVer()},180000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVer()});
