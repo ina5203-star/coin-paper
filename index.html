@@ -101,7 +101,7 @@ dialog{border:0;border-radius:10px;padding:22px;max-width:360px;box-shadow:0 10p
 dialog p{margin:0 0 18px;white-space:pre-line}dialog div{display:flex;gap:8px;justify-content:flex-end}
 #acct{border:1px solid #cfd4dc;border-radius:6px;padding:6px 12px;font-weight:700;font-size:13px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}#acct.bad{color:var(--up)}
 #adlg{width:min(360px,92vw)}#adlg div{display:block}#adlg .tabs{display:flex;margin-bottom:14px}#adlg label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
-#adlg input{width:100%;height:44px;border:1px solid #cfd4dc;border-radius:6px;padding:0 11px;font-size:16px}#adlg p{margin:10px 0 0;font-size:13px}#adlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}#ago{background:var(--ink);color:#fff}#ago:disabled{opacity:.5}
+#adlg input{width:100%;height:44px;border:1px solid #cfd4dc;border-radius:6px;padding:0 11px;font-size:16px}#adlg p{margin:10px 0 0;font-size:13px}#amsg.up{font-weight:700}#adlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}#ago{background:var(--ink);color:#fff}#ago:disabled{opacity:.5}
 [hidden]{display:none!important}
 @media(max-width:1380px){#trade{grid-template-columns:minmax(0,1fr) 250px 290px;grid-template-areas:"head head head" "chart book form" "hist hist hist"}
 #openlist{display:block}#list{display:none;position:fixed;z-index:10;top:56px;left:0;height:calc(100vh - 56px);width:min(340px,100vw);box-shadow:4px 0 24px #0003;border-radius:0}#list.open{display:flex}}
@@ -170,7 +170,7 @@ dialog p{margin:0 0 18px;white-space:pre-line}dialog div{display:flex;gap:8px;ju
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg"><p id="dt"></p><div><button class="btn" id="dn">취소</button><button class="btn" id="dy">확인</button></div></dialog>
 <dialog id="adlg"><div class="tabs" id="atabs"><button type="button" data-a="in" class="on">로그인</button><button type="button" data-a="up">계정 만들기</button></div>
-<form id="af"><label for="aid">아이디</label><input id="aid" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40">
+<form id="af"><label for="aid">아이디(2자 이상)</label><input id="aid" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40">
 <label for="apw">비밀번호(8자 이상)</label><input id="apw" name="password" type="password" autocomplete="current-password">
 <label for="apw2" id="al2" hidden>비밀번호 확인</label><input id="apw2" type="password" autocomplete="new-password" hidden>
 <p id="ahelp" class="sub" hidden>지금 이 기기의 기록으로 계정을 시작해요. 비밀번호는 찾아 드릴 수 없으니 꼭 적어 두고, 다른 곳에서 쓰는 비밀번호는 쓰지 마세요.</p>
@@ -614,12 +614,11 @@ $('acct').onclick=()=>{if(acct){$('awho').textContent=acct.id;$('astat').textCon
 $('ax').onclick=()=>$('adlg').close();$('ox').onclick=()=>$('odlg').close();
 $('af').onsubmit=async e=>{
  e.preventDefault();if($('ago').disabled)return;
- const id=$('aid').value.trim(),pw=$('apw').value,up=amode==='up',say=t=>{$('amsg').textContent=t};
- if(id.length<2)return say('아이디를 두 글자 이상 적어 주세요.');
- if(pw.length<8)return say('비밀번호는 8자 이상이어야 해요.');
- if(up&&pw!==$('apw2').value)return say('비밀번호 확인이 서로 달라요.');
+ const id=$('aid').value.trim(),pw=$('apw').value,up=amode==='up',say=t=>{$('amsg').textContent=t},fail=t=>{$('amsg').className='up';say(t)};
+ if(id.length<2)return fail('아이디를 두 글자 이상 적어 주세요.');
+ if(pw.length<8)return fail('비밀번호는 8자 이상이어야 해요.');
+ if(up&&pw!==$('apw2').value)return fail('비밀번호 확인이 서로 달라요.');
  $('ago').disabled=true;$('amsg').className='sub';say('확인하고 있어요…');let list=[];
- const fail=t=>{$('amsg').className='up';say(t)};
  try{
   const a=await derive(id,pw);let got=null;
   list=RELAYS.map(u=>connect(u,a,(o,ev)=>{if(!got||o.at>got.o.at)got={o,ev}}));
