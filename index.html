@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* 폰에서도 기본은 PC와 같은 화면. 헤더의 버튼으로 폰 전용 화면과 바꿀 수 있다 */
+(function(){var d=document.documentElement,v='pc';if(!(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=760))return;
+try{v=localStorage.getItem('coin-paper-v1-view')||'pc'}catch(e){}d.classList.add('phone');if(v==='pc'){d.classList.add('pcv');document.querySelector('meta[name=viewport]').content='width=1400'}})()</script>
 <title>코인 모의거래</title>
 <style>
 :root{color-scheme:light;--ink:#1c2028;--sub:#6b7280;--line:#e5e7eb;--soft:#f5f6f8;--up:#e02f35;--down:#1763d6;--upbg:#fdeeee;--downbg:#ebf2fd;--brand:#f37321}
@@ -56,7 +59,7 @@ main{max-width:1680px;margin:auto;padding:10px}
 .bar button.on{background:var(--ink);color:#fff}
 #tools{height:42px;padding:4px 10px;gap:4px}#tools button{display:flex;align-items:center;gap:5px;padding:6px 9px}#tools button.on{background:#fff3ea;color:#b4500b}#tools svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#tools small{color:var(--sub);margin-left:auto;padding-left:8px}
 .bar span{margin-left:auto;font-size:12px;color:var(--sub);padding-left:10px}
-#cv{display:block;width:100%;height:532px;touch-action:pan-y;cursor:crosshair}
+#cv{display:block;width:100%;height:532px;touch-action:pan-y pinch-zoom;cursor:crosshair}
 .h{padding:10px 12px;font-weight:700;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
 .h small{font-weight:400;color:var(--sub)}
 .ob{display:grid;grid-template-columns:1.15fr .8fr 1fr;width:100%;height:21.5px;align-items:center;padding:0 12px;position:relative;font-size:13px;text-align:left}
@@ -120,6 +123,8 @@ dialog p{margin:0 0 18px;white-space:pre-line}dialog div{display:flex;gap:8px;ju
 #openlist{display:block}#list{display:none;position:fixed;z-index:10;top:56px;left:0;height:calc(100vh - 56px);width:min(340px,100vw);box-shadow:4px 0 24px #0003;border-radius:0}#list.open{display:flex}}
 @media(max-width:980px){#trade{grid-template-columns:1fr 1fr;grid-template-areas:"head head" "chart chart" "book form" "hist hist"}#chartbox{height:auto}#cv{height:380px}.stats{margin-left:0}}
 @media(max-width:560px){#trade{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:6px}main{padding:6px}header{padding:0 10px;gap:8px}header h1{font-size:16px}nav button{padding:0 8px}#conn{font-size:0}#acct{max-width:110px;padding:6px 9px}#cv{height:310px}.f{padding:10px}.ob{padding:0 6px;font-size:11.5px;grid-template-columns:1fr 1fr}.ob small{display:none}#mid{padding:3px 6px;font-size:13px}#mid small{display:none}.sum{grid-template-columns:1fr 1fr}.sum div:first-child{grid-column:1/-1}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}#vw{display:none;padding:6px 9px;font-size:13px;white-space:nowrap;flex:none}.phone #vw{display:block}.phone:not(.pcv) header h1{font-size:14px}.phone:not(.pcv) nav button{padding:0 6px}.phone:not(.pcv) nav{gap:0}
+.pcv #vw,.pcv #acct{font-size:17px;padding:7px 14px}.pcv #toast{zoom:2}.pcv dialog{zoom:2.2}@media(orientation:landscape){.pcv dialog,.pcv #toast{zoom:1.25}}
 [data-page=list],.slim{display:none}
 @media(max-width:760px){[data-page=list],.slim{display:inline-block}.wide{display:none}
 body:not(.mlist) #list{display:none}
@@ -134,7 +139,7 @@ body.mlist #list{display:flex;position:static;width:100%;height:100%;box-shadow:
 <header><h1>코인 모의거래</h1>
 <nav><button data-page="list">종목</button><button data-page="trade" class="on">거래소</button><button data-page="asset">내 자산</button></nav>
 <button id="top" title="시작 금액과 비교한 손익이에요. 누르면 내 자산으로 가요." hidden><span>총 자산 <b id="tt"></b></span><span>총 손익 <b id="tp"></b></span></button>
-<span id="conn">연결 중</span><button id="acct">로그인</button></header>
+<span id="conn">연결 중</span><button id="vw" class="btn"></button><button id="acct">로그인</button></header>
 <div class="note">연습용 가상 거래예요. 시세만 빗썸 공개 데이터이고, 빗썸이 운영하는 사이트가 아니에요. 실제 주문은 나가지 않아요.</div>
 <main>
 <div id="trade">
@@ -552,7 +557,7 @@ function drawTools(g){
 function markTools(){
  all('#tools button').forEach(b=>{const k=b.dataset.tool,on=k==='magnet'?magnet:k===tool;b.classList.toggle('on',on);if(k!=='del')b.setAttribute('aria-pressed',on)});
  $('thint').textContent=tool==='line'?'시작점에서 끝점까지 끌어요':tool==='ruler'?'잴 구간을 끌어요':sel>=0?'끝점을 끌어 옮기거나 지우기':'';
- cv.style.touchAction=tool||sel>=0?'none':'pan-y';
+ cv.style.touchAction=tool||sel>=0?'none':'pan-y pinch-zoom';
 }
 function wipe(){tool=null;pend=null;ruler=null;sel=-1;markTools();drawChart()}
 const drop=()=>{const l=mine();l.splice(sel,1);lines[cur]=l;sel=-1;saveDraw();markTools();drawChart()};
@@ -678,6 +683,7 @@ function paintTop(){
  if(!okAt)return;let v=S.cash;for(const m in S.hold)v+=T[m]?S.hold[m].q*T[m].trade_price:S.hold[m].c;
  const g=v-S.start;$('top').hidden=false;setNum($('tt'),Math.round(v),won(v));$('tp').textContent=sg(Math.round(g))+won(g)+' ('+pc(g/S.start)+')';$('tp').className=cls(Math.round(g));
 }
+{const pcv=document.documentElement.classList.contains('pcv');$('vw').textContent=pcv?'폰 화면으로':'PC 화면';$('vw').onclick=()=>{try{localStorage.setItem(KEY+'-view',pcv?'m':'pc')}catch(e){}location.reload()}}
 $('top').onclick=()=>showPage('asset');
 function values(){
  const h=S.hold[cur],p=T[cur]?.trade_price;
