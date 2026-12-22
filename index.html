@@ -7,7 +7,7 @@
 (function(){var d=document.documentElement,v='pc',inner=false;try{inner=window.top!==window&&/[?&]f=1/.test(location.search)&&!!top.document}catch(e){}
 if(inner){d.classList.add('phone','pcv');var z=function(){try{var s=top.document.documentElement.clientWidth/innerWidth;d.style.setProperty('--z',Math.max(1,Math.min(2.4,1/s,innerHeight/480)).toFixed(2))}catch(e){}};z();addEventListener('resize',z);return}
 if(!(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=1100))return;
-try{v=localStorage.getItem('coin-paper-v1-view2')||'pc'}catch(e){}d.classList.add('phone');if(v==='pc'){window.__shell=true;d.classList.add('shell')}})()</script>
+try{v=localStorage.getItem('coin-paper-v1-view3')||'pc'}catch(e){}d.classList.add('phone');if(v==='pc'){window.__shell=true;d.classList.add('shell')}})()</script>
 <title>코인 모의거래</title>
 <style>
 :root{color-scheme:light;--ink:#1c2028;--sub:#6b7280;--line:#e5e7eb;--soft:#f5f6f8;--up:#e02f35;--down:#1763d6;--upbg:#fdeeee;--downbg:#ebf2fd;--brand:#f37321}
@@ -129,7 +129,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}#vw{display:none;paddin
 .pcv #vw,.pcv #acct{font-size:17px;padding:7px 14px}.pcv #toast,.pcv dialog{zoom:var(--z,1)}
 .shell,.shell body{height:100%;overflow:hidden}.shell body>:not(#sh){display:none!important}#sh{position:fixed;left:0;top:0;border:0;transform-origin:0 0;background:#eceef1}
 [data-page=list],.slim{display:none}
-@media(max-width:760px){[data-page=list],.slim{display:inline-block}.wide{display:none}
+@media(max-width:599px){[data-page=list],.slim{display:inline-block}.wide{display:none}
 body:not(.mlist) #list{display:none}
 body.mlist{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.mlist main{flex:1;min-height:0;width:100%}
 body.mlist #trade{display:block;height:100%}body.mlist #trade>:not(#list){display:none}
@@ -143,6 +143,12 @@ body.mlist #list{display:flex;position:static;width:100%;height:100%;box-shadow:
 #mimgs{display:flex;flex-wrap:wrap;gap:10px}.mim{position:relative;height:170px;min-width:110px;border:1px solid var(--line);border-radius:6px;overflow:hidden;display:grid;place-items:center}.mim img{display:block;height:170px;max-width:100%;object-fit:contain}.mdel{position:absolute;right:5px;top:5px;width:28px;height:28px;border-radius:50%;background:#1c2028cc;color:#fff;font-size:17px;line-height:1}
 #mdlg{max-width:94vw;padding:10px;zoom:1!important}#mdlg img{display:block;max-width:90vw;max-height:84vh}#mdlg p{margin:8px 0 0;text-align:center}
 @media(max-width:760px){.mi{grid-template-columns:minmax(0,1fr) auto}.mi .mt{grid-column:1/-1;grid-row:2}#mcv{height:280px}#mtext{font-size:16px}}
+/* 펼친 폴더블·태블릿 크기: 왼쪽에 종목 목록을 항상 둔다 */
+@media(min-width:600px) and (max-width:980px){#trade{grid-template-columns:246px minmax(0,1fr) minmax(0,1.2fr);grid-template-areas:"list head head" "list chart chart" "list book form" "list hist hist";gap:8px}
+#list{display:flex;position:sticky;z-index:1;top:calc(var(--hh,94px) + 8px);left:auto;width:auto;height:calc(100dvh - var(--hh,94px) - 16px);box-shadow:none;border-radius:8px}#openlist{display:none}
+.mrow,.mhead{grid-template-columns:20px minmax(0,1fr) 74px 52px;gap:3px;padding:7px 7px 7px 3px}.mrow>:nth-child(5),.mhead>:nth-child(5){display:none}.mrow{font-size:12.5px}
+#head{padding:10px 12px;gap:4px 16px}#head h2{font-size:18px}#price{font-size:23px}.stats{gap:2px 14px;font-size:12.5px}main{padding:8px}
+.ob{grid-template-columns:1fr 1fr;padding:0 8px;font-size:12px}.ob small{display:none}.f{padding:11px}#form .tabs button{padding:11px 4px}}
 </style>
 </head>
 <body>
@@ -722,7 +728,8 @@ function paintTop(){
  if(!okAt)return;let v=S.cash;for(const m in S.hold)v+=T[m]?S.hold[m].q*T[m].trade_price:S.hold[m].c;
  const g=v-S.start;$('top').hidden=false;setNum($('tt'),Math.round(v),won(v));$('tp').textContent=sg(Math.round(g))+won(g)+' ('+pc(g/S.start)+')';$('tp').className=cls(Math.round(g));
 }
-{const pcv=document.documentElement.classList.contains('pcv');$('vw').textContent=pcv?'폰 화면으로':'PC 화면';$('vw').onclick=()=>{try{localStorage.setItem(KEY+'-view2',pcv?'m':'pc')}catch(e){}(window.top!==window?top:window).location.reload()}}
+{const pcv=document.documentElement.classList.contains('pcv');$('vw').textContent=pcv?'폰 화면으로':'PC 화면';$('vw').onclick=()=>{try{localStorage.setItem(KEY+'-view3',pcv?'m':'pc')}catch(e){}(window.top!==window?top:window).location.reload()}}
+new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px')).observe(document.querySelector('header'));
 $('top').onclick=()=>showPage('asset');
 function values(){
  const h=S.hold[cur],p=T[cur]?.trade_price;
@@ -743,7 +750,7 @@ document.addEventListener('click',e=>{const x=e.target.closest('[data-x]'),g=e.t
  const tr=!x&&!sl&&!g&&e.target.closest('#hbody tr,#holds tr')?.querySelector('[data-go]'),to=g||tr;
  if(to){pick(to.dataset.go);scrollTo({top:0,behavior:calm.matches?'auto':'smooth'})}});
 /* 좁은 화면(폰)에서는 종목 목록이 첫 화면이다. 목록에서 들어간 화면은 뒤로 가기로 목록에 돌아온다 */
-const slim=matchMedia('(max-width:760px)'),onList=()=>document.body.classList.contains('mlist');
+const slim=matchMedia('(max-width:599px)'),onList=()=>document.body.classList.contains('mlist');
 function showPage(p){
  if(p==='list'&&!slim.matches)p='trade';
  const l=p==='list';if(slim.matches&&!l&&onList()&&listUp)try{history.pushState({sub:1},'')}catch(e){}
@@ -1139,7 +1146,7 @@ $('med').addEventListener('dragover',e=>e.preventDefault());$('med').addEventLis
 $('mdlg').onclick=()=>$('mdlg').close();
 
 /* 새 버전이 올라오면 브라우저가 기억한 예전 화면 대신 새 화면을 연다. 입력 중이면 건드리지 않는다 */
-const VER='148aaa4cc4';
+const VER='2fff1fd255';
 async function checkVer(){
  try{const v=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();
   if(!/^[0-9a-f]{10}$/.test(v)||v===VER||new URLSearchParams(location.search).get('v')===v)return;
