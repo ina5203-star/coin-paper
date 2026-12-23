@@ -285,7 +285,7 @@ const API='https://api.bithumb.com/v1/',KEY='coin-paper-v1',MIN=5000;
 const $=i=>document.getElementById(i),all=(s,e=document)=>[...e.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const r8=x=>Math.round(x*1e8)/1e8,f8=x=>Math.floor(x*1e8+1e-6)/1e8;
-const nf=(x,d=0)=>x.toLocaleString('ko-KR',{maximumFractionDigits:d});
+const nf=(x,d=0)=>x==null||Number.isNaN(x)?'-':x.toLocaleString('ko-KR',{maximumFractionDigits:d});
 const won=x=>nf(Math.round(x))+'원';
 const digits=p=>p>=1000?0:p>=100?1:p>=10?2:p>=1?3:p>=.01?4:8;
 const pf=p=>nf(p,digits(p)),qf=q=>nf(q,8);
@@ -492,7 +492,7 @@ function pick(m){
  $('name').innerHTML=esc(names[m].k)+'<small>'+esc(symOf(m))+'/KRW</small>';$('sym').textContent=symOf(m);
  $('ip').value=T[m]?pf(T[m].trade_price):'';picked=null;rman=0;$('ir').value=$('irp').value='';$('iq').value=$('it').value='';$('msg').textContent='';
  try{localStorage.setItem(KEY+'-last',m)}catch(e){}
- const wasL=onList();showPage('trade');if(wasL)scrollTo(0,0);drawHead();paintLabels();drawBook();drawList();drawChart();calc();account();pollCur();loadCandles();
+ const wasL=onList();showPage('trade');if(wasL)scrollTo(0,0);for(const f of[drawHead,paintLabels,drawBook,drawList,drawChart,calc,account])safe(f);pollCur();loadCandles();
 }
 function drawHead(){
  const t=T[cur];if(!t)return;const k=cls(t.signed_change_rate);
@@ -808,22 +808,23 @@ $('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f
  if(!valid(s))return toast('이 사이트의 백업 파일이 아니에요.');if(await ask('지금 기록을 백업 내용으로 바꿀까요?')){const ml=Array.isArray(s.memos)?s.memos:[];delete s.memos;S=s;await memoRestore(ml).catch(()=>{});save();caught=false;await catchup().catch(()=>{});account();toast('백업을 불러왔어요.')}};
 
 /* ---------- 시세 받기 ---------- */
+const safe=f=>{try{f()}catch(e){console.warn(e)}}; /* 한 군데가 실패해도 나머지 화면은 계속 돈다 */
 async function pollAll(){
  try{const ms=Object.keys(names),d=[];for(let i=0;i<ms.length;i+=100)d.push(get('ticker?markets='+ms.slice(i,i+100).join()));
-  for(const t of (await Promise.all(d)).flat())T[t.market]=t;okAt=Date.now();
-  if(!caught)await catchup();match();drawList();drawHead();drawBook();values();if(kind!=='limit')calc()}catch(e){}
+  for(const t of (await Promise.all(d)).flat())if(t&&t.trade_price>0)T[t.market]=t;okAt=Date.now();
+  if(!caught)await catchup();match();for(const f of[drawList,drawHead,drawBook,values])safe(f);if(kind!=='limit')safe(calc)}catch(e){console.warn(e)}
 }
 async function pollCur(){
  const m=cur;try{const[o,t]=await Promise.all([get('orderbook?markets='+m),get('trades/ticks?market='+m+'&count=30')]);if(m!==cur)return;book=o[0]?.orderbook_units||[];ticks=t;drawBook();if(htab==='ticks'&&!down)drawHist()}catch(e){}
 }
-const loop=async(f,ms)=>{await f();setTimeout(()=>loop(f,ms),ms)};
+const loop=async(f,ms)=>{try{await f()}catch(e){console.warn(e)}setTimeout(()=>loop(f,ms),ms)};
 setInterval(()=>{const bad=Date.now()-okAt>12000;$('conn').textContent=bad?'시세 연결 끊김, 다시 시도 중':'실시간 시세 연결됨';$('conn').className=bad?'bad':''},1000);
 async function boot(){
  try{for(const x of await get('market/all?isDetails=true'))if(x.market.startsWith('KRW-'))names[x.market]={k:x.korean_name,e:x.english_name||'',w:x.market_warning==='CAUTION'}}
  catch(e){return setTimeout(boot,3000)}
  buildRows();let m='KRW-BTC';try{m=localStorage.getItem(KEY+'-last')||m}catch(e){}if(names[m])cur=m;
  await within(memoScope(),3000);if(acct)await within(openSync(),7000);
- await pollAll();if(!S.orders.length&&S.trades.length)setH('done');pick(cur);if(slim.matches)showPage('list');listUp=true;
+ await pollAll();if(!S.orders.length&&S.trades.length)setH('done');safe(()=>pick(cur));if(slim.matches)showPage('list');listUp=true;
  setTimeout(()=>loop(pollAll,1500),1500);loop(pollCur,1000);loop(loadCandles,3000);loop(pollLabels,60000);
 }
 /* ---------- 계정과 동기화 ----------
@@ -1173,7 +1174,7 @@ $('med').addEventListener('dragover',e=>e.preventDefault());$('med').addEventLis
 $('mdlg').onclick=()=>$('mdlg').close();
 
 /* 새 버전이 올라오면 브라우저가 기억한 예전 화면 대신 새 화면을 연다. 입력 중이면 건드리지 않는다 */
-const VER='304ef7487e';
+const VER='bd64989b73';
 async function checkVer(){
  try{const v=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();
   if(!/^[0-9a-f]{10}$/.test(v)||v===VER||new URLSearchParams(location.search).get('v')===v)return;
