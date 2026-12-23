@@ -429,7 +429,7 @@ async function catchup(){
  const from=S.seen,gap=(Date.now()-from)/6e4;
  if(S.orders.length&&gap>1){
   const u=[1,3,5,10,15,30,60,240].find(u=>gap/u<195),path=u?'minutes/'+u:'days',res={};
-  for(const m of new Set(S.orders.map(o=>o.m)))res[m]=await get('candles/'+path+'?market='+m+'&count=200');
+  for(const m of new Set(S.orders.map(o=>o.m)))if(names[m])res[m]=await get('candles/'+path+'?market='+m+'&count=200');
   load();
   /* 먼저 닿은 주문부터 체결한다. 한 봉 안에서 손절과 익절이 모두 닿았으면 순서를 알 수 없어 손절로 본다 */
   const ev=[];for(const o of S.orders)for(const c of res[o.m]?.slice().reverse()||[]){const t=Date.parse(c.candle_date_time_utc+'Z');if(t>=from&&t>=o.t&&hit(o,c.low_price,c.high_price)){ev.push([o,t]);break}}
@@ -460,7 +460,7 @@ function paintLabels(){
 }
 async function pollLabels(){
  try{const o={};for(const x of await get('market/virtual_asset_warning'))if(STEP[x.warning_step])(o[x.market]=o[x.market]||[]).push({step:x.warning_step,type:x.warning_type,end:Date.parse(String(x.end_date).replace(' ','T')+'+09:00')||0});warns=o}catch(e){}
- try{for(const x of await get('market/all?isDetails=true'))if(names[x.market])names[x.market].w=x.market_warning==='CAUTION'}catch(e){}
+ if(Date.now()-mktAt>3e4)try{await loadMarkets()}catch(e){}
  paintLabels();
  for(const m in names){const s=symOf(m);if(OLD.has(s)||firstDay[s])continue;try{const d=await get('candles/days?market='+m+'&count=20');if(!d.length)continue;firstDay[s]=d[d.length-1].candle_date_time_kst.slice(0,10);localStorage.setItem(FK,JSON.stringify(firstDay))}catch(e){}paintLabels()}
 }
@@ -472,8 +472,7 @@ function setNum(e,v,s){if(e._v!=null&&e._v!==v&&e._k===cur+(e.dataset.f||''))fla
 /* ---------- 종목 목록 ---------- */
 const rowEl={};
 function buildRows(){
- $('rows').innerHTML='';
- for(const m in names){const n=names[m],e=document.createElement('div');e.className='mrow';e.dataset.m=m;e.tabIndex=0;
+ for(const m in names){if(rowEl[m])continue;const n=names[m],e=document.createElement('div');e.className='mrow';e.dataset.m=m;e.tabIndex=0;
   e.innerHTML='<button class="star" aria-label="관심 종목">★</button><div><b>'+esc(n.k)+'</b><div class="nm"><small>'+esc(symOf(m))+'</small><span class="lbs"></span></div></div><b class="r"><span class="num"></span></b><span class="r"></span><span class="r sub"></span>';
   rowEl[m]=e}
 }
@@ -518,13 +517,13 @@ function drawBook(){
 const conv=c=>({t:Date.parse(c.candle_date_time_utc+'Z'),k:c.candle_date_time_kst,u:c.candle_date_time_utc,o:c.opening_price,h:c.high_price,l:c.low_price,c:c.trade_price,v:c.candle_acc_trade_volume});
 async function loadCandles(){
  const m=cur,i=iv;
- try{const d=(await get('candles/'+i+'?market='+m+'&count=200')).map(conv).reverse();if(m!==cur||i!==iv)return;
+ try{const d=(await get('candles/'+i+'?market='+m+'&count=200')).filter(c=>c&&c.trade_price>0&&c.high_price>0&&c.low_price>0&&c.opening_price>0).map(conv).reverse();if(m!==cur||i!==iv)return;
   if(!candles.length)candles=d;else if(d.length){const at=d[0].t,old=candles.length;candles=candles.filter(c=>c.t<at).concat(d);if(off>0)off=Math.max(0,off+candles.length-old)}
   drawChart()}catch(e){}
 }
 async function older(){
  if(busy||noMore||!candles.length)return;busy=true;const m=cur,i=iv;
- try{const d=(await get('candles/'+i+'?market='+m+'&count=200&to='+encodeURIComponent(candles[0].k))).map(conv).reverse().filter(c=>c.t<candles[0].t);
+ try{const d=(await get('candles/'+i+'?market='+m+'&count=200&to='+encodeURIComponent(candles[0].k))).filter(c=>c&&c.trade_price>0&&c.high_price>0&&c.low_price>0&&c.opening_price>0).map(conv).reverse().filter(c=>c.t<candles[0].t);
   if(m===cur&&i===iv){if(!d.length)noMore=true;candles=d.concat(candles);drawChart()}}catch(e){}busy=false;
 }
 const cv=$('cv');
@@ -808,21 +807,45 @@ $('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f
  if(!valid(s))return toast('이 사이트의 백업 파일이 아니에요.');if(await ask('지금 기록을 백업 내용으로 바꿀까요?')){const ml=Array.isArray(s.memos)?s.memos:[];delete s.memos;S=s;await memoRestore(ml).catch(()=>{});save();caught=false;await catchup().catch(()=>{});account();toast('백업을 불러왔어요.')}};
 
 /* ---------- 시세 받기 ---------- */
+/* ---------- 코인이 새로 생기거나 빠져도 멈추지 않게 ----------
+   새 코인: 1분마다 목록을 다시 받아 추가한다. 첫 체결 전에는 가격이 null이라 목록에 넣지 않는다.
+   빠진 코인: 요청에 하나라도 섞이면 빗썸이 묶음 전체를 거절한다. 반씩 나눠 그 코인만 골라내 뺀다. */
+const okM=x=>x&&typeof x.market==='string'&&x.market.startsWith('KRW-');
+const N0=v=>typeof v==='number'&&isFinite(v)?v:0;
+const NUMS=['signed_change_rate','signed_change_price','acc_trade_price_24h','acc_trade_volume_24h','high_price','low_price','prev_closing_price','trade_timestamp'];
+const clean=t=>{for(const k of NUMS)t[k]=N0(t[k]);return t};
+const skip={};let mktAt=0;
+async function loadMarkets(){
+ mktAt=Date.now();const l=(await get('market/all?isDetails=true')).filter(okM),had=Object.keys(names);
+ if(!l.length||l.length<had.length/2)throw Error('markets'); /* 목록이 갑자기 반토막 나면 잘못 온 응답으로 본다 */
+ const now=new Set(l.map(x=>x.market));
+ for(const x of l){names[x.market]={k:x.korean_name||x.english_name||symOf(x.market),e:x.english_name||'',w:x.market_warning==='CAUTION'}}
+ for(const m of had)if(!now.has(m)){delete names[m];delete T[m];rowEl[m]?.remove();delete rowEl[m]}
+ buildRows();
+ if(had.length&&!names[cur]&&names['KRW-BTC']){const s=symOf(cur);safe(()=>pick('KRW-BTC'));toast(s+'은(는) 빗썸에서 빠진 코인이라 비트코인으로 옮겼어요.')}
+}
+async function tickers(ms){
+ try{return await get('ticker?markets='+ms.join())}
+ catch(e){if(e.message!=='format'&&!/^4(00|04)$/.test(e.message))throw e;
+  if(ms.length===1){skip[ms[0]]=Date.now()+6e4;delete T[ms[0]];return[]}
+  const h=ms.length>>1;return(await Promise.all([tickers(ms.slice(0,h)),tickers(ms.slice(h))])).flat()}
+}
 const safe=f=>{try{f()}catch(e){console.warn(e)}}; /* 한 군데가 실패해도 나머지 화면은 계속 돈다 */
 async function pollAll(){
- try{const ms=Object.keys(names),d=[];for(let i=0;i<ms.length;i+=100)d.push(get('ticker?markets='+ms.slice(i,i+100).join()));
-  for(const t of (await Promise.all(d)).flat())if(t&&t.trade_price>0)T[t.market]=t;okAt=Date.now();
-  if(!caught)await catchup();match();for(const f of[drawList,drawHead,drawBook,values])safe(f);if(kind!=='limit')safe(calc)}catch(e){console.warn(e)}
+ try{const ms=Object.keys(names).filter(m=>!(skip[m]>Date.now())),d=[];for(let i=0;i<ms.length;i+=100)d.push(tickers(ms.slice(i,i+100)));
+  const got=(await Promise.allSettled(d)).filter(x=>x.status==='fulfilled');if(!got.length)return;
+  for(const t of got.flatMap(x=>x.value))if(okM(t)&&t.trade_price>0)T[t.market]=clean(t);okAt=Date.now();
+  if(!caught)await catchup().catch(e=>console.warn(e));if(caught)match();for(const f of[drawList,drawHead,drawBook,values])safe(f);if(kind!=='limit')safe(calc)}catch(e){console.warn(e)}
 }
 async function pollCur(){
- const m=cur;try{const[o,t]=await Promise.all([get('orderbook?markets='+m),get('trades/ticks?market='+m+'&count=30')]);if(m!==cur)return;book=o[0]?.orderbook_units||[];ticks=t;drawBook();if(htab==='ticks'&&!down)drawHist()}catch(e){}
+ const m=cur;try{const[o,t]=await Promise.all([get('orderbook?markets='+m),get('trades/ticks?market='+m+'&count=30')]);if(m!==cur)return;book=(o[0]?.orderbook_units||[]).filter(x=>x&&x.ask_price>0&&x.bid_price>0);ticks=t.filter(x=>x&&x.trade_price>0);drawBook();if(htab==='ticks'&&!down)drawHist()}catch(e){}
 }
 const loop=async(f,ms)=>{try{await f()}catch(e){console.warn(e)}setTimeout(()=>loop(f,ms),ms)};
 setInterval(()=>{const bad=Date.now()-okAt>12000;$('conn').textContent=bad?'시세 연결 끊김, 다시 시도 중':'실시간 시세 연결됨';$('conn').className=bad?'bad':''},1000);
 async function boot(){
- try{for(const x of await get('market/all?isDetails=true'))if(x.market.startsWith('KRW-'))names[x.market]={k:x.korean_name,e:x.english_name||'',w:x.market_warning==='CAUTION'}}
+ try{await loadMarkets()}
  catch(e){return setTimeout(boot,3000)}
- buildRows();let m='KRW-BTC';try{m=localStorage.getItem(KEY+'-last')||m}catch(e){}if(names[m])cur=m;
+ let m='KRW-BTC';try{m=localStorage.getItem(KEY+'-last')||m}catch(e){}if(names[m])cur=m;
  await within(memoScope(),3000);if(acct)await within(openSync(),7000);
  await pollAll();if(!S.orders.length&&S.trades.length)setH('done');safe(()=>pick(cur));if(slim.matches)showPage('list');listUp=true;
  setTimeout(()=>loop(pollAll,1500),1500);loop(pollCur,1000);loop(loadCandles,3000);loop(pollLabels,60000);
@@ -1174,7 +1197,7 @@ $('med').addEventListener('dragover',e=>e.preventDefault());$('med').addEventLis
 $('mdlg').onclick=()=>$('mdlg').close();
 
 /* 새 버전이 올라오면 브라우저가 기억한 예전 화면 대신 새 화면을 연다. 입력 중이면 건드리지 않는다 */
-const VER='bd64989b73';
+const VER='2d7183b16d';
 async function checkVer(){
  try{const v=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();
   if(!/^[0-9a-f]{10}$/.test(v)||v===VER||new URLSearchParams(location.search).get('v')===v)return;
