@@ -163,6 +163,13 @@ body.mlist #list{display:flex;position:static;width:100%;height:100%;box-shadow:
 .zm body{zoom:var(--pz)}.zm #trade #list{height:calc(var(--vhp) - 76px)}.zm #mdlg img{max-width:calc(88vw/var(--pz));max-height:calc(var(--vhp)*.84)}.zm #mdlg{max-width:none}
 @media(max-width:1320px){#top{gap:12px}#top b{font-size:14px}#conn{display:none}#conn.bad{display:inline}}@media(max-width:1000px){#top{flex-wrap:wrap;gap:3px 14px}#conn{display:inline}}
 @media(max-width:560px){#top{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:3px 10px}#top b{font-size:13px;white-space:nowrap}#top span{font-size:12px;white-space:nowrap}#top[hidden]{display:none}#top span{display:flex;justify-content:space-between}}
+.obh{display:flex;justify-content:space-between;align-items:center;height:30px;padding:0 12px;font-size:12px;font-weight:700;border-bottom:1px solid var(--line);flex:none}
+.obh button{font:inherit;color:inherit;background:none;border:0;padding:6px 0 6px 12px;cursor:pointer}.obh i{font-style:normal;color:#1763d6}
+.ob{height:21px}.ob b{grid-column:1;grid-row:1}.ob small{grid-column:2;grid-row:1}.ob span{grid-column:3;grid-row:1}
+.ob i{position:static;grid-column:3;grid-row:1;justify-self:start;align-self:stretch;margin:2px 0;opacity:.2}
+.ob.now{outline:1.5px solid var(--ink);outline-offset:-1.5px}
+@media(min-width:981px){.ob{height:auto;min-height:21px;grid-template-columns:80px 54px minmax(0,1fr)}.pcv .ob{grid-template-columns:73px 42px minmax(0,1fr);font-size:12px}.pcv .ob small{font-size:10.5px;letter-spacing:-.3px}}
+@media(max-width:560px){.ob{grid-template-columns:auto minmax(0,1fr);gap:4px}.ob span,.ob i{grid-column:2}.obh{padding:0 6px;font-size:11px}}
 </style>
 <script>/* 화면 너비 조건을 실제 너비 대신 배치 너비(1280)로 판정한다 */
 if(window.__zm)for(const s of document.styleSheets){let r;try{r=s.cssRules}catch(e){continue}for(const m of r)if(m.type===4&&/width/.test(m.media.mediaText)){const t=m.media.mediaText,a=/min-width:\s*(\d+)/.exec(t),b=/max-width:\s*(\d+)/.exec(t);m.media.mediaText=(!a||__zm>=+a[1])&&(!b||__zm<=+b[1])?'all':'not all'}}</script>
@@ -200,7 +207,7 @@ fit();addEventListener('resize',fit);document.body.appendChild(f);setInterval(fu
    <button data-tool="del"><svg viewBox="0 0 16 16"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4"/></svg>지우기</button><small id="thint"></small></div>
   <canvas id="cv" aria-label="가격 차트"></canvas>
  </section>
- <section id="book" class="card"><div id="asks"></div><div id="mid"></div><div id="bids"></div></section>
+ <section id="book" class="card"><div class="obh"><span>가격(원)</span><button id="obu" title="누르면 금액과 수량이 바뀌어요"></button></div><div id="asks"></div><div id="mid"></div><div id="bids"></div></section>
  <section id="form" class="card">
   <div class="tabs" id="sides"><button data-side="buy" class="on">매수</button><button data-side="sell">매도</button></div>
   <form class="f" id="of">
@@ -504,9 +511,14 @@ const pf2=(x,p)=>nf(x,digits(p));
 
 /* ---------- 호가 ---------- */
 const N=13;for(const s of['asks','bids'])$(s).innerHTML=('<button class="ob '+(s==='asks'?'ask':'bid')+'"><i></i><b></b><small></small><span class="r"></span></button>').repeat(N);
+let obU='w';try{obU=localStorage.getItem(KEY+'-obu')||'w'}catch(e){}
+const obT=()=>{$('obu').innerHTML=(obU==='q'?'수량(개)':'금액(원)')+' <i>⇄</i>'};obT();
+$('obu').onclick=()=>{obU=obU==='q'?'w':'q';try{localStorage.setItem(KEY+'-obu',obU)}catch(e){}obT();drawBook()};
 function drawBook(){
- const u=(book||[]).slice(0,N),mx=Math.max(1e-12,...u.flatMap(x=>[x.ask_size,x.bid_size])),pr=T[cur]?.prev_closing_price||0;
- const put=(e,p,s)=>{const c=e.children;e.dataset.p=p||'';c[0].style.width=(s||0)/mx*100+'%';c[1].textContent=p?pf(p):'';c[1].className=cls(p-pr);c[2].textContent=p&&pr?pc(p/pr-1):'';c[2].className=cls(p-pr);c[3].textContent=p?nf(s,s>=1000?0:4):''};
+ const u=(book||[]).slice(0,N),wonU=obU!=='q',val=(p,s)=>wonU?p*s:s,mx=Math.max(1e-12,...u.flatMap(x=>[val(x.ask_price,x.ask_size),val(x.bid_price,x.bid_size)])),pr=T[cur]?.prev_closing_price||0;
+ const D=Math.max(0,...u.flatMap(x=>[x.ask_price,x.bid_price]).map(p=>digits(p)&&(String(+p.toFixed(digits(p))).split('.')[1]||'').length)),px=p=>p.toLocaleString('ko-KR',{minimumFractionDigits:Math.min(D,digits(p)),maximumFractionDigits:digits(p)}),cp=T[cur]?.trade_price;
+ const nar=innerWidth<=560||!!document.querySelector('.pcv'),amt=v=>v>=1e8&&nar?nf(v/1e8,2)+'억':nf(Math.round(v));
+ const put=(e,p,s)=>{e.classList.toggle('now',!!p&&p===cp);const c=e.children;e.dataset.p=p||'';c[0].style.width=(p?val(p,s||0):0)/mx*100+'%';c[1].textContent=p?px(p):'';c[1].className=cls(p-pr);c[2].textContent=p&&pr?pc(p/pr-1):'';c[2].className=cls(p-pr);c[3].textContent=p?(wonU?amt(p*s):nf(s,s>=1000?0:4)):''};
  const a=$('asks').children,b=$('bids').children;
  for(let i=0;i<N;i++){put(a[N-1-i],u[i]?.ask_price,u[i]?.ask_size);put(b[i],u[i]?.bid_price,u[i]?.bid_size)}
  if(book?.length>1){const ps=book.flatMap(x=>[x.ask_price,x.bid_price]).filter(Boolean).sort((x,y)=>x-y);let g=Infinity;for(let i=1;i<ps.length;i++){const d=ps[i]-ps[i-1];if(d>1e-9&&d<g)g=d}if(isFinite(g))step=Number(g.toPrecision(6))}
@@ -1197,7 +1209,7 @@ $('med').addEventListener('dragover',e=>e.preventDefault());$('med').addEventLis
 $('mdlg').onclick=()=>$('mdlg').close();
 
 /* 새 버전이 올라오면 브라우저가 기억한 예전 화면 대신 새 화면을 연다. 입력 중이면 건드리지 않는다 */
-const VER='2d7183b16d';
+const VER='386bb34298';
 async function checkVer(){
  try{const v=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();
   if(!/^[0-9a-f]{10}$/.test(v)||v===VER||new URLSearchParams(location.search).get('v')===v)return;
