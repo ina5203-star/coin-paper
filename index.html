@@ -170,6 +170,9 @@ body.mlist #list{display:flex;position:static;width:100%;height:100%;box-shadow:
 .ob.now{outline:1.5px solid var(--ink);outline-offset:-1.5px}
 @media(min-width:981px){.ob{height:auto;min-height:21px;grid-template-columns:80px 54px minmax(0,1fr)}.pcv .ob{grid-template-columns:73px 42px minmax(0,1fr);font-size:12px}.pcv .ob small{font-size:10.5px;letter-spacing:-.3px}}
 @media(max-width:560px){.ob{grid-template-columns:auto minmax(0,1fr);gap:4px}.ob span,.ob i{grid-column:2}.obh{padding:0 6px;font-size:11px}}
+.mch{display:flex;align-items:center;gap:6px;margin-bottom:6px}.mch .bar{flex:0 1 auto;min-width:0;border:0;padding:0;height:36px}
+#mrul{flex:none;display:flex;align-items:center;gap:5px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;font-weight:700;font-size:13px;color:var(--sub)}#mrul.on{background:#fff3ea;color:#b4500b;border-color:#b4500b}#mrul svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#mcv{cursor:grab;touch-action:pan-y}#mcv.rul{cursor:crosshair;touch-action:none}
 </style>
 <script>/* 화면 너비 조건을 실제 너비 대신 배치 너비(1280)로 판정한다 */
 if(window.__zm)for(const s of document.styleSheets){let r;try{r=s.cssRules}catch(e){continue}for(const m of r)if(m.type===4&&/width/.test(m.media.mediaText)){const t=m.media.mediaText,a=/min-width:\s*(\d+)/.exec(t),b=/max-width:\s*(\d+)/.exec(t);m.media.mediaText=(!a||__zm>=+a[1])&&(!b||__zm<=+b[1])?'all':'not all'}}</script>
@@ -242,6 +245,7 @@ fit();addEventListener('resize',fit);document.body.appendChild(f);setInterval(fu
  <div id="memo" hidden>
   <div id="mlv"><div class="mbar"><button class="btn" id="mnew"></button><div class="by" id="mfil"><button data-f="all">전체</button><button data-f="cur">이 코인만</button></div></div><div id="mitems"></div></div>
   <div id="med" hidden><div class="mbar"><button class="btn" id="mback">‹ 목록</button><span id="mttl"></span><span id="msave" class="sub" role="status"></span><button class="btn" id="mshot">지금 차트로 바꾸기</button><button class="btn" id="mrm">삭제</button></div>
+   <div class="mch"><div class="bar" id="mivs" role="group" aria-label="메모 차트 봉 단위"></div><button id="mrul" type="button" aria-pressed="false"><svg viewBox="0 0 16 16"><path d="M1.5 11 11 1.5 14.5 5 5 14.5zM4.5 8 6 9.5M7 5.5 8.5 7M9.5 3 11 4.5"/></svg>자</button></div>
    <canvas id="mcv" aria-label="메모에 담은 차트와 내 매매 시점"></canvas><div id="mtr"></div>
    <label for="mtext" class="sub" id="mlab">왜 들어갔는지, 어디서 익절·손절할지 자유롭게 적어 보세요</label>
    <textarea id="mtext" maxlength="8000" placeholder="예: 340원 저항을 거래량과 함께 뚫어서 진입. 350 익절, 318 손절."></textarea>
@@ -619,12 +623,15 @@ function drawTools(g){
  const seg=(l,on)=>{const[a,b]=ends(l);g.strokeStyle=on?'#b4500b':'#1c2028';g.lineWidth=on?2.2:1.6;g.setLineDash([]);g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();if(on)for(const e of[a,b]){g.fillStyle='#fff';g.beginPath();g.arc(e.x,e.y,4.5,0,7);g.fill();g.stroke()}};
  mine().forEach((l,i)=>seg(l,i===sel));if(pend&&pend.tool==='line')seg(pend,true);
  const R=pend&&pend.tool==='ruler'?pend:ruler;
- if(R){const[a,b]=ends(R),up=R.b.p>=R.a.p,col=up?'#e02f35':'#1763d6';g.fillStyle=up?'#e02f3522':'#1763d622';g.fillRect(Math.min(a.x,b.x),Math.min(a.y,b.y),Math.abs(b.x-a.x),Math.abs(b.y-a.y));
-  g.strokeStyle=col;g.lineWidth=1.4;const X=(a.x+b.x)/2,Y=(a.y+b.y)/2,s=up?1:-1,k=Math.sign(b.x-a.x)||1;g.beginPath();g.moveTo(X,a.y);g.lineTo(X,b.y);g.moveTo(X-5,b.y+6*s);g.lineTo(X,b.y);g.lineTo(X+5,b.y+6*s);g.moveTo(a.x,Y);g.lineTo(b.x,Y);g.moveTo(b.x-6*k,Y-5);g.lineTo(b.x,Y);g.lineTo(b.x-6*k,Y+5);g.stroke();
-  const df=R.b.p-R.a.p,bars=Math.round(idxOf(R.b.t))-Math.round(idxOf(R.a.t)),t=[pc(df/R.a.p)+'  '+sg(df)+pf2(df,R.a.p)+'원','봉 '+Math.abs(bars)+'개, '+span(R.b.t-R.a.t)];
-  g.font='bold 12px "Malgun Gothic",sans-serif';const tw=Math.max(...t.map(s=>g.measureText(s).width))+18,bx=Math.max(4,Math.min(geo.w-tw-4,X-tw/2)),top=Math.min(a.y,b.y),bot=Math.max(a.y,b.y);let by=up?top-48:bot+8;if(by<4)by=Math.min(bot+8,geo.PH-34);if(by>geo.PH-32)by=Math.max(4,top-48);
-  g.fillStyle=col;g.fillRect(bx,by,tw,40);g.fillStyle='#fff';g.textAlign='center';t.forEach((s,i)=>g.fillText(s,bx+tw/2,by+12+i*17))}
+ if(R)drawRuler(g,R,ends(R),Math.round(idxOf(R.b.t))-Math.round(idxOf(R.a.t)),geo.w,geo.PH);
  g.restore();
+}
+function drawRuler(g,R,[a,b],bars,gw,gh){
+ const up=R.b.p>=R.a.p,col=up?'#e02f35':'#1763d6';g.fillStyle=up?'#e02f3522':'#1763d622';g.fillRect(Math.min(a.x,b.x),Math.min(a.y,b.y),Math.abs(b.x-a.x),Math.abs(b.y-a.y));
+  g.setLineDash([]);g.strokeStyle=col;g.lineWidth=1.4;const X=(a.x+b.x)/2,Y=(a.y+b.y)/2,s=up?1:-1,k=Math.sign(b.x-a.x)||1;g.beginPath();g.moveTo(X,a.y);g.lineTo(X,b.y);g.moveTo(X-5,b.y+6*s);g.lineTo(X,b.y);g.lineTo(X+5,b.y+6*s);g.moveTo(a.x,Y);g.lineTo(b.x,Y);g.moveTo(b.x-6*k,Y-5);g.lineTo(b.x,Y);g.lineTo(b.x-6*k,Y+5);g.stroke();
+  const df=R.b.p-R.a.p,t=[pc(df/R.a.p)+'  '+sg(df)+pf2(df,R.a.p)+'원','봉 '+Math.abs(bars)+'개, '+span(R.b.t-R.a.t)];
+  g.font='bold 12px "Malgun Gothic",sans-serif';const tw=Math.max(...t.map(s=>g.measureText(s).width))+18,bx=Math.max(4,Math.min(gw-tw-4,X-tw/2)),top=Math.min(a.y,b.y),bot=Math.max(a.y,b.y);let by=up?top-48:bot+8;if(by<4)by=Math.min(bot+8,gh-34);if(by>gh-32)by=Math.max(4,top-48);
+  g.fillStyle=col;g.fillRect(bx,by,tw,40);g.fillStyle='#fff';g.textAlign='center';t.forEach((s,i)=>g.fillText(s,bx+tw/2,by+12+i*17));
 }
 function markTools(){
  all('#tools button').forEach(b=>{const k=b.dataset.tool,on=k==='magnet'?magnet:k===tool;b.classList.toggle('on',on);if(k!=='del')b.setAttribute('aria-pressed',on)});
@@ -1098,18 +1105,52 @@ function drawMemos(){
  $('mtr').innerHTML=(x.tr||[]).slice(-12).map(t=>'<span><b class="'+(t.s==='buy'?'up':'down')+'">'+(t.s==='buy'?'매수':'매도')+'</b> '+tm(t.t).slice(0,11)+' · '+pf(t.p)+'원 · '+won(t.a)+(t.pl!=null?' · 손익 <b class="'+cls(t.pl)+'">'+sg(t.pl)+won(t.pl)+'</b>':'')+'</span>').join('')||'<span class="sub">아직 산 기록이 없어요. 사면 자동으로 표시돼요.</span>';
  drawMemoChart();drawImgs();
 }
+/* 메모 차트의 보기 상태. 처음에는 메모를 쓸 때 담아 둔 차트를 보여 주고, 다른 봉을 고르거나 끌면 빗썸에서 받아 온다. 메모에는 저장하지 않는다 */
+let mv=null,mg=null;
+const msOf=i=>i==='days'?864e5:i==='weeks'?6048e5:i==='months'?2592e6:+i.split('/')[1]*6e4;
+const mkey=x=>[x.id,x.iv,x.c?.length,x.c?.[0]?.[0]].join();
+const mSeed=x=>({key:mkey(x),iv:x.iv,c:x.c||[],view:x.c?.length||0,off:0,tool:false,pend:null,ruler:null});
+function markM(){all('#mivs button').forEach(b=>b.classList.toggle('on',b.dataset.i===mv?.iv));const on=!!mv?.tool;$('mrul').classList.toggle('on',on);$('mrul').setAttribute('aria-pressed',on);$('mcv').classList.toggle('rul',on)}
+const mGet=async(m,i,to)=>pack((await get('candles/'+i+'?market='+m+'&count=200&to='+encodeURIComponent(new Date(to+324e5).toISOString().slice(0,19)))).filter(c=>c&&c.trade_price>0&&c.high_price>0&&c.low_price>0&&c.opening_price>0).map(conv).map(c=>({...c,v:N0(c.v)})).reverse());
+async function mPick(i){
+ const x=mopen&&memos.get(mopen);if(!x)return;if(i===x.iv){mv=mSeed(x);markM();return drawMemoChart()}
+ const v=mv={...mSeed(x),iv:i,c:[],view:0,load:true},ms=msOf(i),tr=x.tr||[],first=tr[0]?.t??x.t;markM();drawMemoChart();
+ const sn=x.c?.length?x.c[x.c.length-1][0]+msOf(x.iv):x.t,end=Math.max(sn,tr[tr.length-1]?.t||0);
+ try{let c=await mGet(x.m,i,Math.min(Date.now(),end+40*ms)+ms);
+  for(let k=0;k<4&&c.length&&c[0][0]>first;k++){const o=(await mGet(x.m,i,c[0][0])).filter(a=>a[0]<c[0][0]);if(!o.length)break;c=o.concat(c)}
+  if(mv!==v)return;v.c=c;const k=c.findIndex(a=>a[0]+ms>first);v.view=Math.max(90,Math.min(300,c.length,k<0?120:c.length-k+25));v.load=false;v.err=!c.length}
+ catch(e){if(mv!==v)return;v.load=false;v.err=true}
+ drawMemoChart();
+}
+/* 끝까지 끌면 앞뒤 봉을 더 받아 온다 */
+async function mMore(){
+ const v=mv,x=mopen&&memos.get(mopen);if(!v||!x||v.busy||!v.c.length)return;const ms=msOf(v.iv),old=!v.noOld&&v.c.length-v.off-v.view<20,nw=!old&&v.off<=2&&Date.now()-(v.nt||0)>5000&&v.c[v.c.length-1][0]+ms<Date.now();if(!old&&!nw)return;v.busy=true;
+ try{if(old){const a=(await mGet(x.m,v.iv,v.c[0][0])).filter(c=>c[0]<v.c[0][0]);if(a.length)v.c=a.concat(v.c);else v.noOld=true}
+  else{v.nt=Date.now();const l=v.c[v.c.length-1][0];let a=[];for(const n of[190,1500,2e4]){const to=Math.min(Date.now()+ms,l+n*ms);a=await mGet(x.m,v.iv,to);if(a.some(c=>c[0]>l)||to>Date.now())break}
+   /* 거래가 뜸해 중간이 비면 이어 붙이지 않는다 */
+   while(a.length&&a[0][0]>l){const o=(await mGet(x.m,v.iv,a[0][0])).filter(c=>c[0]<a[0][0]);if(!o.length||a.length>1200)break;a=o.concat(a)}
+   const add=a.filter(c=>c[0]>l);if(add.length&&a[0][0]<=l){v.c=v.c.filter(c=>c[0]<l).concat(a.filter(c=>c[0]>=l));v.off+=add.length;v.nt=0}}}catch(e){v.nt=Date.now()}
+ v.busy=false;if(mv===v){drawMemoChart()}
+}
+const mIdx=t=>{const c=mv.c,n=c.length,ms=msOf(mv.iv);if(t>=c[n-1][0])return n-1+(t-c[n-1][0])/ms;if(t<=c[0][0])return(t-c[0][0])/ms;let a=0,b=n-1;while(b-a>1){const k=a+b>>1;c[k][0]<=t?a=k:b=k}return a+(t-c[a][0])/(c[b][0]-c[a][0])};
+const mAt=i=>{const c=mv.c,n=c.length,ms=msOf(mv.iv),a=Math.floor(i);return i>=n-1?c[n-1][0]+(i-n+1)*ms:i<=0?c[0][0]+i*ms:c[a][0]+(i-a)*(c[a+1][0]-c[a][0])};
+const mXY=q=>({x:(mIdx(q.t)-mg.beg+.5)*mg.bw,y:mg.TP+(mg.hi-q.p)/(mg.hi-mg.lo)*(mg.PB-mg.TP)});
+const mPt=m=>({t:mAt(mg.beg+Math.max(0,Math.min(m.x,mg.w))/mg.bw-.5),p:Math.max(1e-9,mg.hi-(Math.max(mg.TP,Math.min(m.y,mg.PB))-mg.TP)/(mg.PB-mg.TP)*(mg.hi-mg.lo))});
 /* 담아 둔 차트 위에 내 매수·매도 시점을 그린다 */
 function drawMemoChart(){
- const x=mopen&&memos.get(mopen),e=$('mcv'),W=e.clientWidth,H=e.clientHeight;if(!x||!W||!x.c?.length)return;const dp=Math.max(2,devicePixelRatio||1);e.width=W*dp;e.height=H*dp;
+ const x=mopen&&memos.get(mopen),e=$('mcv'),W=e.clientWidth,H=e.clientHeight;if(!x||!W)return;if(!mv||mv.key!==mkey(x)){mv=mSeed(x);markM()}
+ if(!mv.c.length){mg=null;const q=Math.max(2,devicePixelRatio||1);e.width=W*q;e.height=H*q;const g=e.getContext('2d');g.scale(q,q);g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#6b7280';g.font='13px "Malgun Gothic",sans-serif';g.textAlign='center';g.fillText(mv.load?'차트를 불러오는 중이에요':'차트를 받지 못했어요. 봉 단위를 다시 눌러 주세요.',W/2,H/2);return}
+const dp=Math.max(2,devicePixelRatio||1);e.width=W*dp;e.height=H*dp;
  const g=e.getContext('2d');g.scale(dp,dp);g.fillStyle='#fff';g.fillRect(0,0,W,H);g.font='12px "Malgun Gothic",sans-serif';g.textBaseline='middle';
- const d=x.c,R=78,B=24,w=W-R,VH=(H-B)*.14,PB=H-B-VH-30,TP=44,bw=w/d.length,ms=x.iv==='days'?864e5:x.iv==='weeks'?6048e5:x.iv==='months'?2592e6:+x.iv.split('/')[1]*6e4;
+ const n0=mv.c.length;mv.view=Math.max(10,Math.min(mv.view,n0));mv.off=Math.max(0,Math.min(n0-mv.view,mv.off));const en=n0-Math.round(mv.off),beg=Math.max(0,en-Math.round(mv.view));
+ const d=mv.c.slice(beg,en),R=78,B=24,w=W-R,VH=(H-B)*.14,PB=H-B-VH-30,TP=44,bw=w/d.length,ms=msOf(mv.iv);
  const inr=(x.tr||[]).filter(t=>t.t>=d[0][0]&&t.t<d[d.length-1][0]+ms);
  let lo=Math.min(...d.map(c=>c[3]),...inr.map(t=>t.p)),hi=Math.max(...d.map(c=>c[2]),...inr.map(t=>t.p));const pd=(hi-lo||hi*.01)*.06;lo-=pd;hi+=pd;
- const y=p=>TP+(hi-p)/(hi-lo)*(PB-TP),X=i=>(i+.5)*bw,mv=Math.max(...d.map(c=>c[5]))||1;
+ mg={beg,w,bw,TP,PB,lo,hi};const y=p=>TP+(hi-p)/(hi-lo)*(PB-TP),X=i=>(i+.5)*bw,vm=Math.max(...d.map(c=>c[5]))||1;
  g.textAlign='left';for(let i=0;i<5;i++){const p=lo+(hi-lo)*(i+.5)/5,yy=Math.round(y(p))+.5;g.strokeStyle='#eef0f3';g.beginPath();g.moveTo(0,yy);g.lineTo(w,yy);g.stroke();g.fillStyle='#6b7280';g.fillText(pf(p),w+6,yy)}
- const day=/^(days|weeks|months)/.test(x.iv),lab=t=>day?tm(t).slice(0,5):tm(t).slice(0,11);g.textAlign='center';const ev=Math.ceil(105/bw);d.forEach((c,i)=>{if(i%ev===Math.floor(ev/2)&&X(i)>40&&X(i)<w-40)g.fillText(lab(c[0]),X(i),H-B/2)});
- d.forEach((c,i)=>{const col=c[4]>=c[1]?'#e02f35':'#1763d6',b=Math.max(1,bw*.7),a=y(Math.max(c[1],c[4])),z=y(Math.min(c[1],c[4]));g.fillStyle=g.strokeStyle=col;g.globalAlpha=.75;g.beginPath();g.moveTo(X(i),y(c[2]));g.lineTo(X(i),y(c[3]));g.stroke();g.fillRect(X(i)-b/2,a,b,Math.max(1,z-a));g.globalAlpha=.3;const v=c[5]/mv*VH;g.fillRect(X(i)-b/2,H-B-v,b,v);g.globalAlpha=1});
- g.textAlign='left';g.fillStyle='#1c2028';g.fillText(x.n+' · '+(ivs.find(v=>v[0]===x.iv)?.[1]||'')+'봉',8,13);
+ const day=/^(days|weeks|months)/.test(mv.iv),lab=t=>day?tm(t).slice(0,5):tm(t).slice(0,11);g.textAlign='center';const ev=Math.ceil(105/bw);d.forEach((c,i)=>{if(i%ev===Math.floor(ev/2)&&X(i)>40&&X(i)<w-40)g.fillText(lab(c[0]),X(i),H-B/2)});
+ d.forEach((c,i)=>{const col=c[4]>=c[1]?'#e02f35':'#1763d6',b=Math.max(1,bw*.7),a=y(Math.max(c[1],c[4])),z=y(Math.min(c[1],c[4]));g.fillStyle=g.strokeStyle=col;g.globalAlpha=.75;g.beginPath();g.moveTo(X(i),y(c[2]));g.lineTo(X(i),y(c[3]));g.stroke();g.fillRect(X(i)-b/2,a,b,Math.max(1,z-a));g.globalAlpha=.3;const v=c[5]/vm*VH;g.fillRect(X(i)-b/2,H-B-v,b,v);g.globalAlpha=1});
+ g.textAlign='left';g.fillStyle='#1c2028';g.fillText(x.n+' · '+(ivs.find(v=>v[0]===mv.iv)?.[1]||'')+'봉'+(mv.tool?' · 잴 구간을 끌어요':''),8,13);
  const used=[],edge=[0,0];(x.tr||[]).forEach(t=>{
   const buy=t.s==='buy',col=buy?'#b91c1c':'#1746a2',bef=t.t<d[0][0],aft=t.t>=d[d.length-1][0]+ms;let i=0;while(i<d.length-1&&d[i+1][0]<=t.t)i++;
   const s=(bef?'◀ ':'')+(buy?'매수 ':'매도 ')+pf(t.p)+' · '+lab(t.t)+(aft?' ▶':''),tw=g.measureText(s).width+12,px=bef?4:aft?w-4:X(i),py=bef||aft?TP-8:y(t.p);
@@ -1117,8 +1158,32 @@ function drawMemoChart(){
   if(used.length>=14||(bef||aft)&&(edge[bef?0:1]++>=3))return;const bx=Math.max(2,Math.min(w-tw-2,bef?2:aft?w-tw-2:px-tw/2));let by=bef||aft?TP-16:py+(buy?22:-22);for(let n=0;n<12&&used.some(u=>Math.abs(u.y-by)<19&&bx<u.r+3&&bx+tw>u.x-3);n++)by+=buy?20:-20;by=Math.max(28,Math.min(H-B-10,by));
   used.push({x:bx,r:bx+tw,y:by});g.fillStyle=col;g.fillRect(bx,by-9,tw,18);g.fillStyle='#fff';g.textAlign='left';g.fillText(s,bx+6,by);
  });
+ const R2=mv.pend||mv.ruler;if(R2){g.save();g.beginPath();g.rect(0,0,w,PB+20);g.clip();drawRuler(g,R2,[mXY(R2.a),mXY(R2.b)],Math.round(mIdx(R2.b.t))-Math.round(mIdx(R2.a.t)),w,PB+14);g.restore()}
 }
 new ResizeObserver(drawMemoChart).observe($('mcv'));
+$('mivs').innerHTML=ivs.map(x=>'<button type="button" data-i="'+x[0]+'">'+x[1]+'</button>').join('');
+$('mivs').onclick=e=>{const b=e.target.closest('button');if(b)mPick(b.dataset.i)};
+$('mrul').onclick=()=>{if(!mv)return;mv.tool=!mv.tool;mv.pend=mv.ruler=null;markM();drawMemoChart()};
+{const c=$('mcv'),P=new Map();let dg=null,pz=null;
+ const at=e=>{const r=c.getBoundingClientRect(),k=r.width?c.clientWidth/r.width:1;return{x:(e.clientX-r.left)*k,y:(e.clientY-r.top)*k}};
+ const two2=()=>{const[a,b]=[...P.values()];return{d:Math.max(20,far(a,b)),x:(a.x+b.x)/2}};
+ /* x 자리의 봉을 붙잡아 둔 채 확대·축소한다 */
+ const zoom=(v,o,view,x0,x1)=>{const w=mg.w,n=Math.max(15,Math.min(300,v.c.length,view)),r=(w-x0)/(w/o.view)+o.off;v.view=n;v.off=r-(w-x1)/(w/n);drawMemoChart();mMore()};
+ for(const t of['touchstart','touchmove'])c.addEventListener(t,e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+ c.onpointerdown=e=>{if(!mv||!mg||e.button)return;const m=at(e);
+  if(e.pointerType==='touch'){P.set(e.pointerId,m);if(P.size===2){dg=null;if(!mv.pend?.second)mv.pend=null;pz={...two2(),o:{view:mv.view,off:mv.off}};return}if(P.size>2)return}
+  c.setPointerCapture(e.pointerId);
+  if(mv.tool){if(mv.pend){mv.pend.b=mPt(m);mv.pend.second=true}else{const a=mPt(m);mv.pend={a,b:a,from:m}}return drawMemoChart()}
+  mv.ruler=null;dg={x:m.x,off:mv.off};drawMemoChart()};
+ c.onpointermove=e=>{if(!mv||!mg)return;const m=at(e);if(P.has(e.pointerId))P.set(e.pointerId,m);
+  if(pz){if(P.size>=2){const q=two2();zoom(mv,pz.o,pz.o.view*pz.d/q.d,pz.x,q.x)}return}
+  if(mv.pend){mv.pend.b=mPt(m);drawMemoChart()}else if(dg){const v=mv,n=v.c.length;v.off=dg.off+(m.x-dg.x)/mg.bw;drawMemoChart();mMore().then(()=>{if(dg&&mv===v&&v.c.length!==n){dg={x:dg.x,off:v.off-(m.x-dg.x)/mg.bw}}})}};
+ const up=e=>{P.delete(e.pointerId);if(pz){if(!P.size)pz=null;dg=null;return}if(!mv||!mg)return;
+  if(mv.pend&&e.type==='pointerup'){const m=at(e);if(mv.pend.second||far(mv.pend.from,m)>8){mv.ruler={a:mv.pend.a,b:mPt(m)};mv.pend=null;mv.tool=false;markM()}drawMemoChart()}dg=null};
+ c.onpointerup=up;c.onpointercancel=e=>{if(mv&&!mv.pend?.second)mv.pend=null;up(e)};
+ c.addEventListener('wheel',e=>{if(!mv||!mg)return;e.preventDefault();const x=at(e).x;zoom(mv,{view:mv.view,off:mv.off},mv.view*(e.deltaY>0?1.12:.89),x,x)},{passive:false});
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&mv&&(mv.tool||mv.ruler||mv.pend)&&!/INPUT|TEXTAREA/.test(e.target.tagName)){mv.tool=false;mv.pend=mv.ruler=null;markM();drawMemoChart()}});
+}
 /* 사진 */
 async function shrink(f){
  const im=await createImageBitmap(f);let k=Math.min(1,1440/Math.max(im.width,im.height)),q=.82;
@@ -1209,7 +1274,7 @@ $('med').addEventListener('dragover',e=>e.preventDefault());$('med').addEventLis
 $('mdlg').onclick=()=>$('mdlg').close();
 
 /* 새 버전이 올라오면 브라우저가 기억한 예전 화면 대신 새 화면을 연다. 입력 중이면 건드리지 않는다 */
-const VER='386bb34298';
+const VER='be3837ab2b';
 async function checkVer(){
  try{const v=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();
   if(!/^[0-9a-f]{10}$/.test(v)||v===VER||new URLSearchParams(location.search).get('v')===v)return;
