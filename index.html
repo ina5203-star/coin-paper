@@ -162,6 +162,10 @@ body.mlist #list{display:flex;position:static;width:100%;height:100%;box-shadow:
 .pcv .ob{grid-template-columns:1.2fr .8fr 1fr;padding:0 8px;font-size:12.5px}.pcv .ob small{font-size:11px}.pcv .f{padding:12px}.pcv #ivs{gap:0;padding:7px 6px}.pcv #ivs button{padding:5px 6.5px}}
 .zm body{zoom:var(--pz)}.zm #trade #list{height:calc(var(--vhp) - 76px)}.zm #mdlg img{max-width:calc(88vw/var(--pz));max-height:calc(var(--vhp)*.84)}.zm #mdlg{max-width:none}
 @media(max-width:1320px){#top{gap:12px}#top b{font-size:14px}#conn{display:none}#conn.bad{display:inline}}@media(max-width:1000px){#top{flex-wrap:wrap;gap:3px 14px}#conn{display:inline}}
+/* 창이 좁아지면 자산 줄을 메뉴 아래로 내린다. 메뉴와 숫자는 줄어들며 겹치지 않는다 */
+nav{flex:1 0 auto}#top{flex:none}#top span{white-space:nowrap}#acct{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}
+@media(max-width:1240px){header{height:auto;flex-wrap:wrap;row-gap:0}#top{order:9;flex:1 0 100%;width:100%;flex-wrap:wrap;gap:3px 14px;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line)}#conn{display:inline}}
+nav button{flex:none}@media(min-width:1241px) and (max-width:1440px){#conn{display:none}#conn.bad{display:inline}}@media(max-width:700px){#conn{display:none}#conn.bad{display:inline}}@media(max-width:599px){nav{flex:none}}@media(max-width:560px){#top{flex:none}#acct{max-width:110px}}
 @media(max-width:560px){#top{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:3px 10px}#top b{font-size:13px;white-space:nowrap}#top span{font-size:12px;white-space:nowrap}#top[hidden]{display:none}#top span{display:flex;justify-content:space-between}}
 .obh{display:flex;justify-content:space-between;align-items:center;height:30px;padding:0 12px;font-size:12px;font-weight:700;border-bottom:1px solid var(--line);flex:none}
 .obh button{font:inherit;color:inherit;background:none;border:0;padding:6px 0 6px 12px;cursor:pointer}.obh i{font-style:normal;color:#1763d6}
@@ -1600,7 +1604,7 @@ $('auseg').onclick=e=>{const b=e.target.closest('button');if(b){auSeg=b.dataset.
 new ResizeObserver(()=>{if(page==='auto'){drawEq();drawMon()}}).observe($('auline'));
 
 /* 새 버전이 올라오면 브라우저가 기억한 예전 화면 대신 새 화면을 연다. 입력 중이면 건드리지 않는다 */
-const VER='4de63544bf';
+const VER='56d097f481';
 async function checkVer(){
  try{const v=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();
   if(!/^[0-9a-f]{10}$/.test(v)||v===VER||new URLSearchParams(location.search).get('v')===v)return;
