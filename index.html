@@ -597,13 +597,13 @@ function when(k){
  if(iv==='weeks'){const e=new Date(y,m-1,d+6);return s+' ~ '+f(e)}
  return iv==='days'?s:s+'  '+k.slice(11,16);
 }
-/* 미체결 주문 선: 왼쪽에 종류·가격·수량을 적는다. 화면 밖 가격이면 위나 아래 끝에 화살표로 알려준다 */
+/* 미체결 주문과 자동매매 익절·손절 선: 왼쪽에 종류·가격·수량을 적는다. 화면 밖 가격이면 위나 아래 끝에 화살표로 알려준다 */
 function drawOrders(g,ords,tag,y,w,PH,TP){
  const used=[];g.font='11.5px "Malgun Gothic",sans-serif';
  for(const o of[...ords].sort((a,b)=>b.price-a.price)){
   const buy=o.side==='buy',stop=!buy&&o.dir<0,col=stop?'#7c3aed':buy?'#b91c1c':'#0f766e',Y=y(o.price),up=Y<TP-6,dn=Y>PH;
   if(!up&&!dn)tag(o.price,col);
-  const s=(up?'▲ ':dn?'▼ ':'')+(stop?'손절':buy?(o.dir?'예약 매수':'매수'):o.dir?'익절':'매도')+' '+pf(o.price)+' · '+nf(o.left,o.left>=100?0:4)+'개',tw=g.measureText(s).width+12,ly=up?TP+2:dn?PH-10:Y;
+  const s=(up?'▲ ':dn?'▼ ':'')+(o.auto?'자동 ':'')+(stop?'손절':buy?(o.dir?'예약 매수':'매수'):o.dir?'익절':'매도')+' '+pf(o.price)+' · '+nf(o.left,o.left>=100?0:4)+'개',tw=g.measureText(s).width+12,ly=up?TP+2:dn?PH-10:Y;
   let bx=8;while(used.some(u=>Math.abs(u.y-ly)<19&&bx<u.r+4&&bx+tw>u.x)&&bx+tw<w)bx=Math.max(...used.filter(u=>Math.abs(u.y-ly)<19).map(u=>u.r))+5;
   used.push({y:ly,x:bx,r:bx+tw});g.fillStyle=col;g.fillRect(bx,ly-9,tw,18);g.fillStyle='#fff';g.textAlign='left';g.fillText(s,bx+6,ly);
  }
@@ -618,7 +618,7 @@ function drawChart(){
  if(!d.length)return;
  let lo=Math.min(...d.map(c=>c.l)),hi=Math.max(...d.map(c=>c.h));
  /* 걸어 둔 주문이 화면 근처에 있으면 보이도록 가격 범위를 넓힌다 */
- const ords=S.orders.filter(o=>o.m===cur),span0=hi-lo||hi*.01,lo0=lo,hi0=hi;for(const o of ords){if(o.price>hi0&&o.price<=hi0+span0*.6)hi=Math.max(hi,o.price);if(o.price<lo0&&o.price>=lo0-span0*.6)lo=Math.min(lo,o.price)}
+ const ords=S.orders.filter(o=>o.m===cur).concat(aopenL().filter(p=>p.m===cur).flatMap(p=>[{side:'sell',price:p.tp,left:p.q,dir:1,auto:1},{side:'sell',price:p.sl,left:p.q,dir:-1,auto:1}])),span0=hi-lo||hi*.01,lo0=lo,hi0=hi;for(const o of ords){if(o.price>hi0&&o.price<=hi0+span0*.6)hi=Math.max(hi,o.price);if(o.price<lo0&&o.price>=lo0-span0*.6)lo=Math.min(lo,o.price)}
  const pad=(hi-lo||hi*.01)*.08;lo-=pad;hi+=pad;
  const TP=W>620?34:52,y=p=>TP+(hi-p)/(hi-lo)*(PH-TP),mv=Math.max(...d.map(c=>c.v))||1,x=i=>w-(d.length-i-.5)*bw;
  g.lineWidth=1;g.textAlign='left';
@@ -1638,7 +1638,7 @@ $('auseg').onclick=e=>{const b=e.target.closest('button');if(b){auSeg=b.dataset.
 new ResizeObserver(()=>{if(page==='auto'){drawEq();drawMon()}}).observe($('auline'));
 
 /* 새 버전이 올라오면 브라우저가 기억한 예전 화면 대신 새 화면을 연다. 입력 중이면 건드리지 않는다 */
-const VER='2c4df52432';
+const VER='c72d417bae';
 async function checkVer(){
  try{const v=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();
   if(!/^[0-9a-f]{10}$/.test(v)||v===VER||new URLSearchParams(location.search).get('v')===v)return;
