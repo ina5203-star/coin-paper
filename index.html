@@ -162,6 +162,7 @@ body.mlist #list{display:flex;position:static;width:100%;height:100%;box-shadow:
 .pcv .ob{grid-template-columns:1.2fr .8fr 1fr;padding:0 8px;font-size:12.5px}.pcv .ob small{font-size:11px}.pcv .f{padding:12px}.pcv #ivs{gap:0;padding:7px 6px}.pcv #ivs button{padding:5px 6.5px}}
 .zm body{zoom:var(--pz)}.zm #trade #list{height:calc(var(--vhp) - 76px)}.zm #mdlg img{max-width:calc(88vw/var(--pz));max-height:calc(var(--vhp)*.84)}.zm #mdlg{max-width:none}
 @media(max-width:1320px){#top{gap:12px}#top b{font-size:14px}#conn{display:none}#conn.bad{display:inline}}@media(max-width:1000px){#top{flex-wrap:wrap;gap:3px 14px}#conn{display:inline}}
+.btc2{display:flex;flex-wrap:wrap;gap:2px 18px}.btc2 span{white-space:nowrap}.btc2 .lim{color:var(--ink);background:#eef0f3;border-radius:4px;padding:1px 6px}
 /* 창이 좁아지면 자산 줄을 메뉴 아래로 내린다. 메뉴와 숫자는 줄어들며 겹치지 않는다 */
 nav{flex:1 0 auto}#top{flex:none}#top span{white-space:nowrap}#acct{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}
 @media(max-width:1240px){header{height:auto;flex-wrap:wrap;row-gap:0}#top{order:9;flex:1 0 100%;width:100%;flex-wrap:wrap;gap:3px 14px;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line)}#conn{display:inline}}
@@ -1546,7 +1547,7 @@ function drawAuto(){
  const need=st.ma&&auBtc?amean(Array.from({length:st.ma-1},(_,i)=>auBtc[t0-AD*(i+1)]||NaN)):0;
  aput('autoday','<p><b>오늘 0시</b> '+(o?(pre?'<i class="lb watch">연습</i> ':'')+(o.w?ANO[o.w]:(o.b||[]).filter(p=>!p.rd).map(p=>esc(names[p.m]?.k||symOf(p.m))).join(', ')+' '+(pre?'매수였을 거예요':'매수')):a?.on&&a.from<=tk?'판정을 확인하는 중이에요.':'자동매매가 켜져 있지 않았어요.')+'</p>'+(pre?.b?'<div class="scroll">'+table(['코인','산 가격','판 가격·현재가','결과'],pre.b.map(p=>[nm(p.m),pf(p.i),pf(p.o||T[p.m]?.trade_price||p.i),(p.w?AWHY[p.w]:'보유 중')+' '+ap(((p.o||T[p.m]?.trade_price||p.i)/p.i-1)*100-ACOST)]),'')+'</div>':'')+
   (day?.x||[]).map(x=>'<p><b>오늘 '+x.n+'회차</b> '+esc((day.b||[]).filter(p=>p.rd===x.n).map(p=>names[p.m]?.k||symOf(p.m)).join(', '))+' 매수 <span class="sub">직접 눌러서 '+ahms(x.t)+'에 삼</span></p>').join('')+
-  '<p><b>다음 0시</b> '+(!st.ma?'비트코인 조건 없이 매일 후보를 봐요.':!need||!nw?'비트코인 시세를 확인하는 중이에요.':'지금대로면 <b>'+(nw>need?'사는 날':'쉬는 날')+'</b>이에요.</p><p class="sub">비트코인 지금 '+won(nw)+' · '+won(need)+'보다 높아야 사요. 사는 날이어도 조건에 맞는 종목이 없으면 쉬어요.')+'</p>');
+  '<p><b>다음 0시</b> '+(!st.ma?'비트코인 조건 없이 매일 후보를 봐요.':!need||!nw?'비트코인 시세를 확인하는 중이에요.':'지금대로면 <b>'+(nw>need?'사는 날':'쉬는 날')+'</b>이에요.</p><p class="btc2"><span>비트코인 지금 <b class="'+(nw>need?'up':'down')+'">'+won(nw)+'</b></span><span>넘어야 하는 가격 <b class="lim">'+won(need)+'</b></span></p><p class="sub">비트코인이 이 가격보다 높아야 사요. 사는 날이어도 조건에 맞는 종목이 없으면 쉬어요.')+'</p>');
  aput('auhold',op.length?op.map(p=>{const n=T[p.m]?.trade_price||p.i,g=p.q*(n*(1-S.fee)-p.i*(1+p.fr));return'<div class="hc"><div class="hh">'+nm(p.m)+'<b>'+aw(g)+' '+ap(g/(p.q*p.i)*100)+'</b></div>'+gauge(p)+'<div class="hs"><span>지금 <b>'+pf(n)+'</b></span><span>산 금액 <b>'+won(p.q*p.i)+'</b></span><span>'+(p.rd?p.rd+'회차':'0시')+' <b>'+p.rk+'위 · '+p.sc+'점</b></span><span>안 닿으면 <b>'+axt(p)+' 매도</b></span></div></div>'}).join(''):'<p class="empty">자동매매로 들고 있는 종목이 없어요.</p>');
  const ld=day||pre||a?.days[Object.keys(a?.days||{}).sort().pop()],lk=day||pre?tk:Object.keys(a?.days||{}).sort().pop();const lx=ld?.x?.length?ld.x[ld.x.length-1]:null,lc=lx?.c||ld?.c;$('aupt').textContent=lk?awhen(lk)+' '+(lx?.c?lx.n+'회차':'0시')+' 후보와 점수':'0시 후보와 점수';
  aput('aupick',lc?.length?table(['순위','코인','점수','','전날 거래대금(백만)','결과'],lc.map((c,i)=>{const b=(ld.b||[]).some(p=>p.m===c[0]&&(p.rd||0)===(lx?.c?lx.n:0));return[i+1+'위',nm(c[0]),'<b>'+c[1]+'</b>',bar(c[1],b?'':'g'),nf(c[3]),b?'<b class="up">매수</b>':'<span class="sub">'+esc(c[4]||'매수 안 함')+'</span>']}),''):'<p class="empty">0시에 뽑힌 종목과 점수가 여기에 보여요. 미리 보려면 위의 "오늘 0시였다면?"을 누르세요.</p>');
@@ -1604,7 +1605,7 @@ $('auseg').onclick=e=>{const b=e.target.closest('button');if(b){auSeg=b.dataset.
 new ResizeObserver(()=>{if(page==='auto'){drawEq();drawMon()}}).observe($('auline'));
 
 /* 새 버전이 올라오면 브라우저가 기억한 예전 화면 대신 새 화면을 연다. 입력 중이면 건드리지 않는다 */
-const VER='56d097f481';
+const VER='a57bcdaaff';
 async function checkVer(){
  try{const v=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();
   if(!/^[0-9a-f]{10}$/.test(v)||v===VER||new URLSearchParams(location.search).get('v')===v)return;
