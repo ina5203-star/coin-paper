@@ -167,8 +167,9 @@ body.mlist #list{display:flex;position:static;width:100%;height:100%;box-shadow:
 .ng{display:flex;flex-wrap:wrap;gap:10px 28px;margin:12px 0}.ng span{display:block;font-size:12.5px;color:var(--sub)}.ng b{font-size:17px;white-space:nowrap}#bgap{font-size:14px;line-height:25px}
 #bnow{position:relative;display:inline-block;padding-bottom:3px}#bnow::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px;background:currentColor;transform:scaleX(0);transform-origin:left;opacity:0}#bnow.fu::after{background:var(--up);animation:bline .9s ease-out}#bnow.fd::after{background:var(--down);animation:bline .9s ease-out}
 @keyframes bline{0%{transform:scaleX(0);opacity:1}45%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}@media(prefers-reduced-motion:reduce){#bnow::after{animation-name:bfade!important;transform:none}}@keyframes bfade{0%{opacity:1}100%{opacity:0}}
+.wn{margin:0 16px 14px;border:1px solid var(--line);border-radius:8px;padding:12px 14px}#wnform{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px;align-items:end}#wnform .fg{display:block}#wnform .ck{grid-column:1/4;margin:0}#wnform label{white-space:nowrap}#wnform input[type=time]{width:100%;padding-left:8px;padding-right:4px}#wnst:not(:empty){margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:#f6f7f9;border-radius:6px;padding:8px 10px;font-size:13px}#wnst .btn{margin-left:auto;padding:4px 10px}@media(max-width:560px){#wnform{grid-template-columns:1fr 1fr}#wnform .ck{grid-column:1/-1}#w-go{grid-column:1/-1}}
 .cd{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:12.5px}.nh+.cd{margin-top:10px}.cd span{color:var(--sub);margin-right:3px}.cd i{font-style:normal;border:1px solid var(--line);border-radius:5px;padding:1px 7px}
-.dr{display:grid;grid-template-columns:78px 52px minmax(0,1fr);gap:8px;align-items:center;padding:8px 2px;border-top:1px solid var(--line)}.dr:first-of-type{border:0}.dr>span{color:var(--sub);font-size:13px}.dr>b{font-size:14px}
+.dr{display:grid;grid-template-columns:90px 52px minmax(0,1fr);gap:8px;align-items:center;padding:8px 2px;border-top:1px solid var(--line)}.dr:first-of-type{border:0}.dr>span{color:var(--sub);font-size:13px}.dr>b{font-size:14px}
 /* 창이 좁아지면 자산 줄을 메뉴 아래로 내린다. 메뉴와 숫자는 줄어들며 겹치지 않는다 */
 nav{flex:1 0 auto}#top{flex:none}#top span{white-space:nowrap}#acct{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}
 @media(max-width:1240px){header{height:auto;flex-wrap:wrap;row-gap:0}#top{order:9;flex:1 0 100%;width:100%;flex-wrap:wrap;gap:3px 14px;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line)}#conn{display:inline}}
@@ -285,7 +286,7 @@ fit();addEventListener('resize',fit);document.body.appendChild(f);setInterval(fu
  </div></section>
 </div>
 <div id="auto" hidden>
- <section class="card"><div class="aubar"><div><b>0시 자동매매 (모의)</b><span id="aumsg" class="sub" role="status"></span></div><button class="btn" id="aunow">지금 회차로 사기</button><button class="btn" id="aupre">오늘 0시였다면?</button><button class="btn" id="ausell" hidden>자동 보유분 모두 팔기</button><button class="btn" id="auon">자동매매 켜기</button></div><div class="sum" id="ausum"></div></section>
+ <section class="card"><div class="aubar"><div><b>0시 자동매매 (모의)</b><span id="aumsg" class="sub" role="status"></span></div><button class="btn" id="aupre">오늘 0시였다면?</button><button class="btn" id="ausell" hidden>자동 보유분 모두 팔기</button><button class="btn" id="auon">자동매매 켜기</button></div><div class="sum" id="ausum"></div></section>
  <div class="au2"><section class="card"><div class="h">설정</div><form id="auform">
   <div class="fg"><label for="f-tp">익절 (%)</label><input id="f-tp" inputmode="decimal" autocomplete="off"></div>
   <div class="fg"><label for="f-sl">손절 (%)</label><input id="f-sl" inputmode="decimal" autocomplete="off"></div>
@@ -298,7 +299,9 @@ fit();addEventListener('resize',fit);document.body.appendChild(f);setInterval(fu
   <div class="fg full"><label for="f-hide">사지 않을 코인</label><input id="f-hide" autocomplete="off" spellcheck="false"></div>
   <label class="ck full"><input type="checkbox" id="f-now"> 익절·손절·파는 시각을 지금 들고 있는 종목에도 적용</label>
   <div class="full fb"><button class="btn dark">저장</button><button type="button" class="btn" id="f-def">추천값으로</button><span id="f-msg" class="sub" role="status"></span></div></form></section>
- <section class="card"><div class="h">오늘과 다음 0시</div><div class="aup" id="autoday"></div></section></div>
+ <section class="card"><div class="h">오늘과 다음 0시</div><div class="aup" id="autoday"></div>
+  <div class="wn"><div class="nh"><span>시간대 매매</span><small>정한 시간에 바로 사고, 끝나면 팔아요</small></div><div id="wnst"></div>
+  <form id="wnform"><div class="fg"><label for="w-s">시작 (비우면 지금)</label><input type="time" id="w-s"></div><div class="fg"><label for="w-e">종료</label><input type="time" id="w-e" required max="23:55"></div><div class="fg"><label for="w-n">살 종목 수</label><select id="w-n"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div><div class="fg"><label for="w-p">쓸 돈</label><select id="w-p"><option value="25">25%</option><option value="50">50%</option><option value="75">75%</option><option value="100" selected>100%</option></select></div><label class="ck"><input type="checkbox" id="w-hot"> 급등한 종목도 사기</label><button class="btn dark" id="w-go">시작</button></form></div></section></div>
  <section class="card"><div class="h">자동매매 보유 종목</div><div id="auhold"></div></section>
  <div class="au2"><section class="card"><div class="h">잔액 흐름 <small>팔아서 확정된 금액</small></div><div class="chart" id="auline"></div></section>
  <section class="card"><div class="h"><span>달마다 번 돈</span><span class="by" id="auseg" role="group" aria-label="볼 범위"><button type="button" data-v="all" class="on">전체</button><button type="button" data-v="auto">자동만</button></span></div><div class="chart" id="aubars"></div></section></div>
@@ -867,7 +870,7 @@ $('openlist').onclick=e=>{e.stopPropagation();if(slim.matches)return toList();$(
 document.addEventListener('click',e=>{if(!e.target.closest('#list'))$('list').classList.remove('open')});
 $('sfee').onchange=()=>{load();S.fee=+$('sfee').value;save();calc()};
 $('scash').oninput=()=>comma($('scash'));
-$('reset').onclick=async()=>{const c=Math.floor(num($('scash').value));if(c<MIN)return toast('시작 금액은 5,000원 이상으로 적어 주세요.');if(await ask('보유 코인과 거래 내역을 모두 지우고 '+won(c)+'으로 다시 시작할까요?\n되돌릴 수 없어요.')){const f=S.fav,r=S.fee,au=S.auto,am=S.am;S=fresh(c);S.fav=f;S.fee=r;if(au)S.auto=au;if(am)S.am={...am,from:atom(),t:am.on?Date.now():null,base:c,days:{}};save();account();toast('새로 시작했어요.')}};
+$('reset').onclick=async()=>{const c=Math.floor(num($('scash').value));if(c<MIN)return toast('시작 금액은 5,000원 이상으로 적어 주세요.');if(await ask('보유 코인과 거래 내역을 모두 지우고 '+won(c)+'으로 다시 시작할까요?\n되돌릴 수 없어요.')){const f=S.fav,r=S.fee,au=S.auto,am=S.am;S=fresh(c);S.fav=f;S.fee=r;if(au)S.auto=au;if(am)S.am={...am,win:undefined,from:atom(),t:am.on?Date.now():null,base:c,days:{}};save();account();toast('새로 시작했어요.')}};
 $('exp').onclick=async()=>{const mems=await memoDump().catch(()=>[]);const a=document.createElement('a'),d=new Date();a.href=URL.createObjectURL(new Blob([JSON.stringify({...S,memos:mems})],{type:'application/json'}));a.download='모의거래_백업_'+d.getFullYear()+two(d.getMonth()+1)+two(d.getDate())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 $('imp').onclick=()=>$('file').click();
 $('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;let s;try{s=JSON.parse(await f.text())}catch(e){}
@@ -1321,14 +1324,14 @@ $('med').addEventListener('paste',e=>{const f=[...e.clipboardData?.files||[]].fi
 $('med').addEventListener('dragover',e=>e.preventDefault());$('med').addEventListener('drop',e=>{if(e.dataTransfer?.files.length){e.preventDefault();addImgs([...e.dataTransfer.files])}});
 $('mdlg').onclick=()=>$('mdlg').close();
 
-/* ---------- 자동매매 (모의) v2.1 ----------
-   2.1 지금 회차로 사기: 가장 최근 회차(하루 6번) 후보를 지금 호가로 산다. 밤 11시 55분에 정리해 다음 0시 매수와 겹치지 않는다
+/* ---------- 자동매매 (모의) v2.2 ----------
+   2.2 시간대 매매: 정한 시작 시각에 기준에 맞는 상위 종목을 그때 호가로 사고 끝 시각에 정리한다. 예약은 S.am.win. 임시였던 회차 버튼은 뺐다
    2.0 내 모의 계좌(S)에서 바로 사고판다. 설정은 S.am.set, 날짜별 기록은 S.am.days. 통계·그래프·비교 추가
    1.0 0시 후보 선정과 규칙 비교
    코인10과 같은 공식으로 0시 후보를 뽑는다. 실제 주문은 나가지 않는다.
    창이 닫혀 있던 날은 지나간 시세로 채운다. 0시에 열려 있으면 그 순간 호가로 산다.
    비교용 규칙(AR)은 바꾸지 않는다. */
-const AH=36e5,AD=864e5,ACOST=.08,ACAP=5e6,ABANK=.03,ALIVE=115e3;
+const AH=36e5,AD=864e5,ACOST=.08,ACAP=5e6,ALIVE=115e3;
 const AHIDE=['BTC','ETH','XRP','USDT','SOL','SUI','ADA','BCH','TRX','DOGE'];
 const AR={B:{n:'새 후보',d:'익절 5 / 손절 8, 10시 매도',r:3,hide:AHIDE,s:60,ma:5,tp:5,sl:8,x:10},
  S:{n:'이전 추천',d:'익절 3 / 손절 8, 4시 매도',r:3,hide:AHIDE,s:70,ma:10,tp:3,sl:8,x:4},
@@ -1362,8 +1365,8 @@ async function avals(t0,live){
  if(!ascan||ascan.day!==akey(Date.now())||ascan.back<back||ids.some(m=>!ascan.d[m])){const d={};let n=0;await apool(ids,async m=>{d[m]=await acandle('days',m,Math.min(200,back+3));if(++n%40===0)asay('지난 시세를 받는 중 '+Math.round(n/ids.length*100)+'%')},10);ascan={day:akey(Date.now()),back,d}}
  return ids.map(m=>[m,v(ascan.d[m])]);
 }
-async function acands(t0,live,at=t0){
- const top=(await avals(t0,live)).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,20);
+async function acands(t0,live,at=t0,roll){
+ const top=(roll?Object.keys(names).filter(m=>!names[m].w&&T[m]).map(m=>[m,T[m].acc_trade_price_24h]):await avals(t0,live)).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,20);
  const l=await apool(top,async([m,v])=>{const[h,q]=await Promise.all([acandle('minutes/60',m,110,at),acandle('minutes/240',m,110,at)]),a=ascore(h,60,at),b=ascore(q,240,at);return a===null||b===null?null:[m,(a+b)/2,acalm(h,at)?1:0,v]});
  return l.filter(Boolean).sort((a,b)=>b[1]-a[1]||b[3]-a[3]||a[0].localeCompare(b[0])).slice(0,10).map(x=>[x[0],x[1],x[2],Math.round(x[3]/1e6)]);
 }
@@ -1433,7 +1436,7 @@ function amerge(x,y){
 const ADEF={tp:5,sl:8,x:10,r:3,s:60,ma:5,calm:true,pct:100,hide:AHIDE};
 const AHOW={T:'자동 익절',S:'자동 손절',E:'자동 시간 매도',M:'자동분 직접 매도'},AWHY={T:'익절',S:'손절',E:'시간 매도',N:'거래 없음',M:'직접 매도'},ANO={btc:'비트코인이 평균보다 낮음',none:'조건에 맞는 종목 없음',data:'빗썸 시세가 비어 점수 계산 못 함',cash:'살 돈이 5,000원보다 적음',late:'그날 거래가 없었음',off:'자동매매 꺼져 있었음'};
 const aset=()=>({...ADEF,...(S.am?.set||{})}),axh=x=>(x<6?'새벽 ':x<12?'아침 ':x===12?'낮 ':'오후 ')+(x>12?x-12:x)+'시';
-const axt=p=>{const m=Math.round((p.x-at0(p.d))/6e4);return m%60?'밤 '+(Math.floor(m/60)-12)+'시 '+m%60+'분':axh(m/60)};
+const axt=p=>{const m=Math.round((p.x-at0(p.d))/6e4),h=Math.floor(m/60);return m%60?(h>=21?'밤 ':h<6?'새벽 ':h<12?'아침 ':h===12?'낮 ':'오후 ')+(h>12?h-12:h)+'시 '+m%60+'분':axh(h)};
 const alist=()=>Object.keys(S.am?.days||{}).sort().flatMap(d=>(S.am.days[d].b||[]).map(p=>({d,...p}))),aopenL=()=>alist().filter(p=>!p.w);
 const aequity=()=>S.cash+Object.entries(S.hold).reduce((a,[m,h])=>a+(T[m]?.trade_price?h.q*T[m].trade_price:h.c),0);
 const acan=()=>!acct||ready&&syncOk;
@@ -1488,6 +1491,30 @@ async function amSettle(){for(const p of aopenL()){if((S.hold[p.m]?.q||0)*p.i<1)
 let AU=null,auWho='',auRun=false,auMsg='',auErr='',auPre=null,auBtc=null,auBtcAt=0,auWait=0,auDirty=false,auSeg='all';
 const asay=t=>{auMsg=t;drawAuto()};
 function asave(){load();AU=amerge(AU,S.auto);if(!AU||!acan()||JSON.stringify(AU)===JSON.stringify(S.auto))return;S.auto=JSON.parse(JSON.stringify(AU));save()}
+/* 시간대 매매. 시작 시각이 되면 상위 종목을 산다. 맞는 종목이 없으면 새 1시간봉이 나올 때마다 종료 30분 전까지 다시 본다.
+   창이 닫혀 있던 동안은 사지 않은 것으로 둔다 (지나간 가격으로 채우지 않는다) */
+const WLEFT=18e5;
+async function amWin(){
+ const w=S.am?.win,now=Date.now();if(!w||w.z||now<w.s)return;
+ const put=o=>amDo(()=>{const y=S.am?.win;if(!y||y.id!==w.id||y.z)return false;Object.assign(y,o)});
+ if(now>w.e-WLEFT+6e4){await put({z:1,r:w.r||'창이 닫혀 있어 사지 못함'});return}
+ const hr=Math.floor(now/AH);if(w.ck===hr||now%AH<15e3)return;
+ const t0=aday0(now),d=akey(t0),st={...aset(),calm:!w.hot};if(!S.am.days[d]&&S.am.on&&S.am.from<=d)return;
+ asay('시간대 매매 후보를 뽑는 중');const[c,btc]=await Promise.all([acands(t0,true,hr*AH,true),abtc()]);if(!c.length)throw Error('후보 없음');
+ if(st.ma){const v=Array.from({length:st.ma},(_,i)=>btc[t0-AD*i]);if(!v.every(Boolean))throw Error('btc');if(!(v[0]>amean(v))){await put({ck:hr,r:'비트코인이 '+st.ma+'일 평균보다 낮음'});return}}
+ const why=k=>awhy(st,k)||(aopenL().some(p=>p.m===k[0])?'이미 보유':''),keep=c.filter(k=>!why(k)).slice(0,w.n);
+ if(!keep.length){await put({ck:hr,r:'기준에 맞는 종목 없음'});return}
+ if(Math.floor(freeCash()*w.p/100)/keep.length<MIN){await put({ck:hr,r:'살 수 있는 돈이 부족함'});return}
+ const px={};for(const o of await aget('orderbook?markets='+keep.map(k=>k[0]).join()))px[o.market]=o.orderbook_units;const done=[];
+ const ok=await amDo(()=>{
+  const y=S.am?.win,t=Date.now();if(!y||y.id!==w.id||y.z||t>=y.e)return false;const share=Math.floor(freeCash()*w.p/100/keep.length),b=[],day=S.am.days[d]||{w:'off'},id='w'+((day.x||[]).length+1);
+  for(const k of keep){const v=walk(px[k[0]]||[],'buy',{cash:share/(1+S.fee)});if(!v.q||v.amt<MIN-1)continue;const i=v.amt/v.q;
+   fill(k[0],'buy',v.q,i,S.fee,'자동 매수',t);b.push({m:k[0],q:v.q,i,t,l:1,rd:id,sc:k[1],rk:c.indexOf(k)+1,tp:i*(1+st.tp/100),sl:i*(1-st.sl/100),x:w.e,c:Math.floor((t-t0)/6e4)+1,fr:S.fee});done.push((names[k[0]]?.k||symOf(k[0]))+' '+pf(i)+'원')}
+  if(!b.length)return false;S.am.days[d]=day;day.b=[...(day.b||[]),...b];(day.x=day.x||[]).push({n:id,t,s:w.s,e:w.e,c:c.map(k=>[...k,b.some(p=>p.m===k[0])?'':awhy(st,k)||'순위 밖'])});
+  if(!S.am.t)S.am.t=t-1;if(!S.am.base)S.am.base=aequity();Object.assign(y,{z:2,r:''});
+ });
+ if(ok){account();toast('시간대 매매(모의) 매수: '+done.join(', '))}
+}
 async function autoRun(){
  if(auRun||!caught||!Object.keys(T).length||Date.now()<auWait)return;auRun=true;
  try{
@@ -1495,7 +1522,7 @@ async function autoRun(){
   if((!S.f4||S.auto?.on&&!S.am)&&acan())await amDo(()=>{if(!S.f4){S.fee=.0004;S.f4=1}if(S.auto?.on&&!S.am)S.am={on:true,from:S.auto.from,until:null,t:Date.now(),base:aequity(),set:{...ADEF},days:{}}})&&account();
   AU=amerge(AU,S.auto);const today=aday0(Date.now());
   const span=a=>{const o=[];if(a){const stop=a.on?today:Math.min(today,at0(a.until||'2000-01-01'));for(let t=at0(a.from);t<=stop;t+=AD)if(!a.days[akey(t)]&&Date.now()-t>2000)o.push(t)}return o};
-  await amSettle();const mine=new Set(span(S.am)),comp=new Set(span(AU)),todo=[...new Set([...mine,...comp])].sort((a,b)=>a-b);let stop=false;
+  await amSettle();try{await amWin()}catch(e){console.warn(e);auWait=Date.now()+1e4}const mine=new Set(span(S.am)),comp=new Set(span(AU)),todo=[...new Set([...mine,...comp])].sort((a,b)=>a-b);let stop=false;
   for(const[i,t]of todo.entries()){
    if(!same())return;const live=t===today&&Date.now()-t<ALIVE;asay(live?'0시 후보를 뽑는 중':awhen(akey(t))+' 매매를 확인하는 중 ('+(i+1)+'/'+todo.length+')');
    if(mine.has(t)&&!stop){if(!await amDay(t,live))stop=true;else await amSettle()}
@@ -1520,8 +1547,8 @@ const ahms=t=>{const d=new Date(t+9*AH);return two(d.getUTCHours())+':'+two(d.ge
 function gauge(p){const n=T[p.m]?.trade_price||p.i,f=v=>Math.max(0,Math.min(100,(v-p.sl)/(p.tp-p.sl)*100)),a=f(p.i),b=f(n),up=n>=p.i;
  return'<div class="gg" role="img" aria-label="손절 '+pf(p.sl)+', 산 가격 '+pf(p.i)+', 지금 '+pf(n)+', 익절 '+pf(p.tp)+'"><i class="'+(up?'u':'d')+'" style="left:'+Math.min(a,b)+'%;width:'+Math.abs(b-a)+'%"></i><u style="left:'+a+'%"></u><s style="left:'+b+'%"></s></div><div class="ggl"><span>손절 '+pf(p.sl)+'</span><span>산 가격 '+pf(p.i)+'</span><span>익절 '+pf(p.tp)+'</span></div>'}
 const anice=(lo,hi)=>{const s=(hi-lo||1)/4,p=10**Math.floor(Math.log10(s)),k=[1,2,2.5,5,10].find(x=>x*p>=s)*p,o=[];for(let v=Math.floor(lo/k)*k;v<=hi+k*.999;v+=k)o.push(v);return o},aman=v=>nf(v/1e4,Math.abs(v)<1e5?1:0)+'만';
-/* 하루 6번의 회차: 0, 1, 10, 14, 18, 22시 */
-const AHRS=[0,1,10,14,18,22],around=t=>{const d=aday0(t),i=AHRS.filter(h=>d+h*AH<=t).length;return{n:i,h:AHRS[i-1],t:d+AHRS[i-1]*AH}};let auBusy=false;
+/* 0시, 시간대, 예전 회차 매수의 이름 */
+const rl=n=>!n?'0시':typeof n==='number'?n+'회차':'시간대';
 let aeq=[];
 function drawEq(){
  const e=$('auline'),w=e.clientWidth;if(!w)return;const s=S.trades.filter(t=>t.pl!=null).sort((a,b)=>a.t-b.t),end=S.start+realized();let v=end-s.reduce((a,t)=>a+t.pl,0);
@@ -1552,11 +1579,10 @@ function btcTick(n,need){
 function drawAuto(){
  if(page!=='auto'||down)return;const a=S.am,st=aset(),tk=akey(Date.now()),L=alist(),D=L.filter(p=>p.w&&p.pl!=null),op=L.filter(p=>!p.w),tot=aequity(),sum=D.reduce((x,p)=>x+p.pl,0),fee=D.reduce((x,p)=>x+(p.fe||0),0);
  if(!auDirty&&$('f-tp')._k!==JSON.stringify(st)){formFill();$('f-tp')._k=JSON.stringify(st)}
- const rn=around(Date.now());$('aunow').textContent='지금 '+rn.n+'회차로 사기';$('aunow').disabled=auBusy||!!a?.days[tk]?.x?.some(x=>x.n===rn.n);
  $('auon').textContent=a?.on?'자동매매 끄기':'자동매매 켜기';$('auon').classList.toggle('off',!!a?.on);$('aupre').hidden=!!a?.days[tk];$('ausell').hidden=!op.length;
  aput('aumsg',auMsg?esc(auMsg):auErr?'<b class="up">'+esc(auErr)+'</b>':!a?.on?(op.length?'꺼져 있어요. 새로 사지 않고, 들고 있는 종목은 정한 대로 팔아요.':'켜면 지금 계좌로 다음 0시부터 자동으로 사고팔아요.'):(a.from>tk?awhen(a.from)+' 0시부터 시작해요.':'작동 중이에요.')+' 창을 닫아 두면 다음에 열 때 그 사이 매매를 채워요.'+(acan()?'':' <b class="up">계정에 연결되지 않아 잠시 멈췄어요.</b>'));
- const by={};for(const p of D)by[p.d]=(by[p.d]||0)+p.pl;const ds=Object.values(by),dn=a?.t?Math.max(0,(Date.now()-a.t)/AD):0,al=tot-S.start;
- aput('ausum',tile('총 자산',won(tot),agn(Math.round(al),sg(Math.round(al))+won(al)+' ('+pc(al/S.start)+')'))+tile('자동매매로 번 돈',sg(Math.round(sum))+won(sum),a?.base?pc(sum/a.base):'아직 없음',cls(Math.round(sum)))+tile('산 날',new Set(L.map(p=>p.d)).size+'일','번 날 '+ds.filter(x=>x>0).length+'일')+tile('지금 보유',op.length+'종목',op.length?won(op.reduce((x,p)=>x+p.q*(T[p.m]?.trade_price||p.i),0)):'주문 가능 '+won(freeCash()))+tile('같은 기간 은행 이자',won((a?.base||tot)*ABANK*dn/365),'연 3%로 가정'));
+ const by={};for(const p of D)by[p.d]=(by[p.d]||0)+p.pl;const ds=Object.values(by),td=D.filter(p=>akey(p.e)===tk).reduce((x,p)=>x+p.pl,0)+op.reduce((x,p)=>x+p.q*((T[p.m]?.trade_price||p.i)*(1-S.fee)-p.i*(1+p.fr)),0),al=tot-S.start;
+ aput('ausum',tile('총 자산',won(tot),agn(Math.round(al),sg(Math.round(al))+won(al)+' ('+pc(al/S.start)+')'))+tile('자동매매로 번 돈',sg(Math.round(sum))+won(sum),a?.base?pc(sum/a.base):'아직 없음',cls(Math.round(sum)))+tile('산 날',new Set(L.map(p=>p.d)).size+'일','번 날 '+ds.filter(x=>x>0).length+'일')+tile('지금 보유',op.length+'종목',op.length?won(op.reduce((x,p)=>x+p.q*(T[p.m]?.trade_price||p.i),0)):'주문 가능 '+won(freeCash()))+tile('오늘 손익',sg(Math.round(td))+won(td),'자동매매 기준 '+pc(td/((tot-td)||1)),cls(Math.round(td))));
  const day=a?.days[tk],pre=!day&&auPre?.k===tk?auPre:null,o=day||pre,t0=aday0(Date.now()),nw=T['KRW-BTC']?.trade_price;
  const need=st.ma&&auBtc?amean(Array.from({length:st.ma-1},(_,i)=>auBtc[t0-AD*(i+1)]||NaN)):0;
  const row=(k,l,c,v)=>'<div class="dr"><span>'+k+'</span><i class="tg '+c+'">'+l+'</i><b>'+v+'</b></div>',nms=l=>l.map(p=>esc(names[p.m]?.k||symOf(p.m))).join(', '),ok0=!st.ma||need&&nw?!st.ma||nw>need:null;
@@ -1564,15 +1590,19 @@ function drawAuto(){
    (st.ma?'<div class="ng"><div><span>비트코인 지금</span><b id="bnow"></b></div><div><span>넘어야 하는 가격</span><b>'+(need?won(need):'-')+'</b></div><div><span>차이</span><b id="bgap"></b></div></div>':'')+
    '<div class="cd"><span>살 조건</span>'+[(st.ma?'비트코인 '+st.ma+'일 평균 위':'비트코인 조건 없음'),st.r===1?'1위만':'1~'+st.r+'위',st.s+'점 이상'].concat(st.calm?['급등 제외']:[]).map(x=>'<i>'+x+'</i>').join('')+'</div></div>'+
   row('오늘 0시',o?(o.w?(o.w==='off'?'꺼짐':'쉼'):pre?'연습':'매수'):'-',o&&!o.w?'t1':'',o?(o.w?ANO[o.w]:nms((o.b||[]).filter(p=>!p.rd))):a?.on&&a.from<=tk?'확인 중':'자동매매 꺼져 있었음')+
-  (day?.x||[]).map(x=>row('오늘 '+x.n+'회차','매수','t1',nms((day.b||[]).filter(p=>p.rd===x.n))+' <small>'+ahms(x.t)+'</small>')).join('')+
+  (day?.x||[]).map(x=>row(x.s?ahms(x.s)+'~'+ahms(x.e):'오늘 '+rl(x.n),'매수','t1',nms((day.b||[]).filter(p=>p.rd===x.n))+' <small>'+ahms(x.t)+'</small>')).join('')+
   (pre?.b?'<div class="scroll">'+table(['코인','산 가격','판 가격·현재가','결과'],pre.b.map(p=>[nm(p.m),pf(p.i),pf(p.o||T[p.m]?.trade_price||p.i),(p.w?AWHY[p.w]:'보유 중')+' '+ap(((p.o||T[p.m]?.trade_price||p.i)/p.i-1)*100-ACOST)]),'')+'</div>':''));
+ const wv=a?.win,wo=wv&&!wv.z,wd=wv&&akey(wv.s)===tk,wh=wv?ahms(wv.s)+' ~ '+ahms(wv.e):'',wl=L.some(p=>!p.w&&typeof p.rd==='string');
+ aput('wnst',wo?'<i class="tg '+(Date.now()<wv.s?'':'t1')+'">'+(Date.now()<wv.s?'예약됨':'찾는 중')+'</i><b>'+wh+'</b><span>상위 '+wv.n+'개 · 쓸 돈 '+wv.p+'%'+(wv.hot?' · 급등 포함':'')+'</span>'+(wv.r?'<span class="sub">'+esc(wv.r)+', 매시간 다시 봐요</span>':'')+'<button type="button" class="btn" id="w-x">취소</button>':
+  wd&&wv.z===2?'<i class="tg t1">'+(wl?'보유 중':'끝남')+'</i><b>'+wh+'</b><span>'+(wl?'익절·손절에 안 닿으면 '+ahms(wv.e)+'에 팔아요':'모두 팔았어요')+'</span>':wd&&wv.z===1?'<i class="tg">안 삼</i><b>'+wh+'</b><span>'+esc(wv.r)+'</span>':'');
+ $('wnform').hidden=!!wo;$('w-go').textContent=$('w-s').value?'예약':'시작';
  btcN=need||0;btcTick(nw,need);
- aput('auhold',op.length?op.map(p=>{const n=T[p.m]?.trade_price||p.i,g=p.q*(n*(1-S.fee)-p.i*(1+p.fr));return'<div class="hc"><div class="hh">'+nm(p.m)+'<b>'+aw(g)+' '+ap(g/(p.q*p.i)*100)+'</b></div>'+gauge(p)+'<div class="hs"><span>지금 <b>'+pf(n)+'</b></span><span>산 금액 <b>'+won(p.q*p.i)+'</b></span><span>'+(p.rd?p.rd+'회차':'0시')+' <b>'+p.rk+'위 · '+p.sc+'점</b></span><span>안 닿으면 <b>'+axt(p)+' 매도</b></span></div></div>'}).join(''):'<p class="empty">자동매매로 들고 있는 종목이 없어요.</p>');
- const ld=day||pre||a?.days[Object.keys(a?.days||{}).sort().pop()],lk=day||pre?tk:Object.keys(a?.days||{}).sort().pop();const lx=ld?.x?.length?ld.x[ld.x.length-1]:null,lc=lx?.c||ld?.c;$('aupt').textContent=lk?awhen(lk)+' '+(lx?.c?lx.n+'회차':'0시')+' 후보와 점수':'0시 후보와 점수';
+ aput('auhold',op.length?op.map(p=>{const n=T[p.m]?.trade_price||p.i,g=p.q*(n*(1-S.fee)-p.i*(1+p.fr));return'<div class="hc"><div class="hh">'+nm(p.m)+'<b>'+aw(g)+' '+ap(g/(p.q*p.i)*100)+'</b></div>'+gauge(p)+'<div class="hs"><span>지금 <b>'+pf(n)+'</b></span><span>산 금액 <b>'+won(p.q*p.i)+'</b></span><span>'+rl(p.rd)+' <b>'+p.rk+'위 · '+p.sc+'점</b></span><span>안 닿으면 <b>'+axt(p)+' 매도</b></span></div></div>'}).join(''):'<p class="empty">자동매매로 들고 있는 종목이 없어요.</p>');
+ const ld=day||pre||a?.days[Object.keys(a?.days||{}).sort().pop()],lk=day||pre?tk:Object.keys(a?.days||{}).sort().pop();const lx=ld?.x?.length?ld.x[ld.x.length-1]:null,lc=lx?.c||ld?.c;$('aupt').textContent=lk?awhen(lk)+' '+(lx?.c?rl(lx.n)+' '+ahms(lx.t):'0시')+' 후보와 점수':'0시 후보와 점수';
  aput('aupick',lc?.length?table(['순위','코인','점수','','전날 거래대금(백만)','결과'],lc.map((c,i)=>{const b=(ld.b||[]).some(p=>p.m===c[0]&&(p.rd||0)===(lx?.c?lx.n:0));return[i+1+'위',nm(c[0]),'<b>'+c[1]+'</b>',bar(c[1],b?'':'g'),nf(c[3]),b?'<b class="up">매수</b>':'<span class="sub">'+esc(c[4]||'매수 안 함')+'</span>']}),''):'<p class="empty">0시에 뽑힌 종목과 점수가 여기에 보여요. 미리 보려면 위의 "오늘 0시였다면?"을 누르세요.</p>');
  const W=D.filter(p=>p.pl>0),F=D.filter(p=>p.pl<=0),rt=p=>p.pl/(p.q*p.i)*100,av=l=>l.length?ap(l.reduce((x,p)=>x+rt(p),0)/l.length):'-',ct=w=>D.filter(p=>p.w===w).length,bs=[...D].sort((x,y)=>rt(y)-rt(x)),nb=p=>p?esc(names[p.m]?.k||symOf(p.m))+' '+awhen(p.d):'';
  aput('austat',tile('이긴 비율',D.length?Math.round(W.length/D.length*100)+'%':'-',D.length+'번 중 '+W.length+'번')+tile('이길 때 평균',av(W),'한 종목 기준')+tile('질 때 평균',av(F),'한 종목 기준')+tile('판 이유',ct('T')+' / '+ct('S')+' / '+ct('E'),'익절 / 손절 / 시간 매도')+tile('가장 잘된 매매',bs.length?ap(rt(bs[0])):'-',nb(bs[0]))+tile('가장 안된 매매',bs.length?ap(rt(bs[bs.length-1])):'-',nb(bs[bs.length-1]))+tile('낸 수수료',won(fee),'살 때와 팔 때 합계')+tile('평균 진입 점수',L.length?(L.reduce((x,p)=>x+p.sc,0)/L.length).toFixed(1)+'점':'-',L.length+'종목'));
- aput('aulog',table(['코인','순위','점수','산 시각','산 가격','판 시각','판 가격','이유','산 금액','수수료','손익','수익률'],[...L].reverse().slice(0,200).map(p=>[nm(p.m),(p.rd?p.rd+'회차 ':'')+p.rk+'위','<b>'+p.sc+'</b>',tm(p.t).slice(0,11)+(p.l?'':' <span class="sub" title="창이 닫혀 있어 0시 첫 거래 가격으로 채웠어요">(채움)</span>'),pf(p.i),p.e?tm(p.e).slice(0,11):'-',p.o?pf(p.o):'-',p.w?AWHY[p.w]:'보유 중',won(p.q*p.i),p.fe!=null?won(p.fe):'-',p.pl!=null?aw(p.pl):'-',p.pl!=null?ap(rt(p)):'-']),'자동매매로 산 기록이 아직 없어요.'));
+ aput('aulog',table(['코인','순위','점수','산 시각','산 가격','판 시각','판 가격','이유','산 금액','수수료','손익','수익률'],[...L].reverse().slice(0,200).map(p=>[nm(p.m),(p.rd?rl(p.rd)+' ':'')+p.rk+'위','<b>'+p.sc+'</b>',tm(p.t).slice(0,11)+(p.l?'':' <span class="sub" title="창이 닫혀 있어 0시 첫 거래 가격으로 채웠어요">(채움)</span>'),pf(p.i),p.e?tm(p.e).slice(0,11):'-',p.o?pf(p.o):'-',p.w?AWHY[p.w]:'보유 중',won(p.q*p.i),p.fe!=null?won(p.fe):'-',p.pl!=null?aw(p.pl):'-',p.pl!=null?ap(rt(p)):'-']),'자동매매로 산 기록이 아직 없어요.'));
  aput('aucmp',table(['규칙','내용','잔액','손익','산 날','번 날','최대 하락'],Object.keys(AR).map(k=>{const x=AU?astat(AU,k):{now:ACAP,n:0,w:0,dd:0};return[AR[k].n,AR[k].d,won(x.now),aw(x.now-(AU?AU.cap:ACAP)),x.n+'일',x.w+'일',(x.dd*100).toFixed(1)+'%']}),''));
  drawEq();drawMon();
 }
@@ -1589,34 +1619,18 @@ $('auform').onsubmit=async e=>{
 $('auon').onclick=()=>{const on=!S.am?.on;amSet(()=>{const now=Date.now(),t=S.am||{set:{...ADEF},days:{}};S.am={...t,on,from:on?atom():t.from||atom(),until:on?null:akey(now),t:t.t||(on?now:null),base:t.base||aequity()};
  const u=amerge(AU,S.auto)||{v:1,id:now,cap:ACAP,days:{}};S.auto={...u,ts:now,on,from:on?atom():u.from||atom(),until:on?null:akey(now)};AU=null}).then(v=>v&&toast(on?'자동매매를 켰어요. '+awhen(atom())+' 0시부터 '+won(aequity())+' 계좌로 시작해요.':'자동매매를 껐어요. 새로 사지 않아요.'))};
 $('ausell').onclick=async()=>{const l=aopenL();if(!l.length||!await ask('자동매매로 산 '+l.length+'종목을 지금 시세로 모두 팔까요? (가짜 돈)'))return;try{for(const p of l){const o=(await aget('orderbook?markets='+p.m))[0]?.orderbook_units||[],v=walk(o,'sell',{qty:p.q});if(v.q)await amSell(p,{v:v.amt/v.q,t:Date.now(),w:'M'})}}catch(e){toast('시세를 받지 못했어요. 잠시 뒤 다시 눌러 주세요.')}drawAuto()};
-/* 지금 회차로 사기: 직접 누를 때 한 번만 산다. 설정(순위·점수·급등·숨김·비트코인·쓸 돈·익절·손절)은 그대로 쓴다 */
-$('aunow').onclick=async()=>{
- if(auBusy)return;const now=Date.now(),t0=aday0(now),d=akey(t0),rn=around(now),x=t0+23*AH+55*6e4,st=aset();
- if(x-now<6e5)return toast('곧 다음 0시라 지금은 사지 않아요.');if(!acan())return toast('계정에 연결되지 않았어요. 잠시 뒤 다시 눌러 주세요.');
- auBusy=true;asay(rn.n+'회차 후보를 뽑는 중');
- try{
-  const[c,btc]=await Promise.all([acands(t0,true,rn.t),abtc()]);let m='';
-  if(!c.length)m='후보 점수를 계산하지 못했어요. 잠시 뒤 다시 눌러 주세요.';
-  if(!m&&st.ma){const v=Array.from({length:st.ma},(_,i)=>btc[t0-AD*i]);if(!v.every(Boolean))throw Error('btc');if(!(v[0]>amean(v)))m='비트코인이 '+st.ma+'일 평균보다 낮아 사지 않았어요.'}
-  const keep=c.slice(0,st.r).filter(k=>!awhy(st,k)&&!aopenL().some(p=>p.m===k[0]));if(!m&&!keep.length)m=rn.n+'회차 1~'+st.r+'위 중 조건에 맞는 종목이 없어 사지 않았어요.';
-  const cash=Math.floor(freeCash()*st.pct/100);if(!m&&cash/keep.length<MIN)m='살 수 있는 돈이 부족해요.';
-  if(m){toast(m);return}
-  const nmk=keep.map(k=>(names[k[0]]?.k||symOf(k[0]))+' ('+(c.indexOf(k)+1)+'위, '+k[1]+'점)').join(', ');
-  if(!await ask(rn.n+'회차 후보 '+nmk+'을(를) 지금 가격으로 '+won(cash)+'어치 살까요? (가짜 돈)\n익절 +'+st.tp+'%, 손절 -'+st.sl+'%, 안 닿으면 밤 11시 55분에 팔아요.'))return;
-  const px={};for(const o of await aget('orderbook?markets='+keep.map(k=>k[0]).join()))px[o.market]=o.orderbook_units;const done=[];let dup=false;
-  const ok=await amDo(()=>{
-   if(!S.am)S.am={on:false,from:atom(),until:null,t:null,base:0,days:{}};const y=S.am.days[d];if(y?.x?.some(q=>q.n===rn.n)){dup=true;return false}
-   if(!y&&S.am.on&&S.am.from<=d)return false;
-   const share=Math.floor(freeCash()*st.pct/100/keep.length),b=[],t=Date.now();
-   for(const k of keep){const w=walk(px[k[0]]||[],'buy',{cash:share/(1+S.fee)});if(!w.q||w.amt<MIN-1)continue;const i=w.amt/w.q;
-    fill(k[0],'buy',w.q,i,S.fee,'자동 매수',t);b.push({m:k[0],q:w.q,i,t,l:1,rd:rn.n,sc:k[1],rk:c.indexOf(k)+1,tp:i*(1+st.tp/100),sl:i*(1-st.sl/100),x,c:Math.floor((t-t0)/6e4)+1,fr:S.fee});done.push((names[k[0]]?.k||symOf(k[0]))+' '+pf(i)+'원')}
-   if(!b.length)return false;if(!S.am.t)S.am.t=t-1;if(!S.am.base)S.am.base=aequity();
-   const day=S.am.days[d]||(S.am.days[d]={w:'off'});day.b=[...(day.b||[]),...b];(day.x=day.x||[]).push({n:rn.n,t,c:c.map((k,i)=>[...k,i>=st.r?'순위 밖':awhy(st,k)])});
-  });
-  if(ok){account();toast(rn.n+'회차 모의 매수: '+done.join(', '))}else toast(dup?'이번 회차는 이미 샀어요.':'사지 못했어요. 잠시 뒤 다시 눌러 주세요.');
- }catch(e){console.warn(e);toast('시세를 받지 못했어요. 잠시 뒤 다시 눌러 주세요.')}
- finally{auBusy=false;auMsg='';drawAuto()}
+$('w-s').oninput=()=>{$('w-go').textContent=$('w-s').value?'예약':'시작'};
+{const n=new Date(Date.now()+9*AH+3*AH),h=n.getUTCHours();$('w-e').value=h<3?'23:55':two(h)+':'+two(n.getUTCMinutes()>=30?30:0)}
+$('wnform').onsubmit=async e=>{
+ e.preventDefault();const now=Date.now(),t0=aday0(now),at=v=>{const[h,m]=v.split(':').map(Number);return t0+(h*60+m)*6e4},v=$('w-s').value,s=v?at(v):now,x=$('w-e').value?at($('w-e').value):0;
+ if(v&&s<now-6e4)return toast('시작 시각이 이미 지났어요. 바로 사려면 시작을 비워 주세요.');
+ if(!x||x>t0+23*AH+55*6e4)return toast('종료는 밤 11시 55분까지로 정해 주세요. 0시 매수에 쓸 돈을 남겨 두기 위해서예요.');
+ if(x-Math.max(s,now)<WLEFT)return toast('종료는 시작보다 30분 이상 뒤로 정해 주세요.');
+ if(freeCash()*$('w-p').value/100<MIN&&!v)return toast('살 수 있는 돈이 없어요. 들고 있는 종목을 먼저 팔아 주세요.');
+ const win={id:now,s,e:x,n:+$('w-n').value,p:+$('w-p').value,hot:$('w-hot').checked,ck:0,r:'',z:0};
+ if(await amSet(()=>{if(!S.am)S.am={on:false,from:atom(),until:null,t:null,base:0,days:{}};S.am.win=win})){$('w-s').value='';toast(v?ahms(s)+'에 상위 '+win.n+'개를 사도록 예약했어요. 그때 이 창이 열려 있어야 해요.':'후보를 뽑아 바로 살게요.');drawAuto()}
 };
+$('wnst').onclick=e=>{if(e.target.id==='w-x')amSet(()=>{if(!S.am?.win||S.am.win.z)return false;delete S.am.win}).then(v=>v&&toast('시간대 매매를 취소했어요.'))};
 $('aupre').onclick=async()=>{const b=$('aupre');b.disabled=true;asay('오늘 0시 후보를 계산하는 중');try{const t=aday0(Date.now()),s=aset(),{c,btc}=await adata(t,false),j=ajudge(s,c,btc,t),o={r:{P:j.w?{w:j.w}:{b:j.keep.map(x=>[x[0],0,0,0,0,''])}}},rule={...s};
   if(j.keep)for(const p of o.r.P.b)await abars(t,p[0],Math.min(s.x*60,Math.floor((Date.now()-t)/6e4)),m=>acheck(rule,p,new Map([...m].filter(([i])=>i<s.x*60)),false)),!p[5]&&Date.now()-t>s.x*AH&&acheck(rule,p,new Map([...abar[t+p[0]].b].filter(([i])=>i<s.x*60)),true);
   auPre={k:akey(t),w:j.w,c:c.map((x,i)=>[...x,i>=s.r?'순위 밖':awhy(s,x)||(j.w==='btc'?'쉬는 날':'')]),b:o.r.P.b?.map(p=>({m:p[0],i:p[1],o:p[3],w:p[5]}))}}catch(e){console.warn(e);toast('시세를 받지 못했어요. 잠시 뒤 다시 눌러 주세요.')}b.disabled=false;auMsg='';drawAuto()};
@@ -1624,7 +1638,7 @@ $('auseg').onclick=e=>{const b=e.target.closest('button');if(b){auSeg=b.dataset.
 new ResizeObserver(()=>{if(page==='auto'){drawEq();drawMon()}}).observe($('auline'));
 
 /* 새 버전이 올라오면 브라우저가 기억한 예전 화면 대신 새 화면을 연다. 입력 중이면 건드리지 않는다 */
-const VER='b0f0698881';
+const VER='2c4df52432';
 async function checkVer(){
  try{const v=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();
   if(!/^[0-9a-f]{10}$/.test(v)||v===VER||new URLSearchParams(location.search).get('v')===v)return;
