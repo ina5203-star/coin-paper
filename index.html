@@ -162,7 +162,13 @@ body.mlist #list{display:flex;position:static;width:100%;height:100%;box-shadow:
 .pcv .ob{grid-template-columns:1.2fr .8fr 1fr;padding:0 8px;font-size:12.5px}.pcv .ob small{font-size:11px}.pcv .f{padding:12px}.pcv #ivs{gap:0;padding:7px 6px}.pcv #ivs button{padding:5px 6.5px}}
 .zm body{zoom:var(--pz)}.zm #trade #list{height:calc(var(--vhp) - 76px)}.zm #mdlg img{max-width:calc(88vw/var(--pz));max-height:calc(var(--vhp)*.84)}.zm #mdlg{max-width:none}
 @media(max-width:1320px){#top{gap:12px}#top b{font-size:14px}#conn{display:none}#conn.bad{display:inline}}@media(max-width:1000px){#top{flex-wrap:wrap;gap:3px 14px}#conn{display:inline}}
-.btc2{display:flex;flex-wrap:wrap;gap:2px 18px}.btc2 span{white-space:nowrap}.btc2 .lim{color:var(--ink);background:#eef0f3;border-radius:4px;padding:1px 6px}
+.nx{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px}.nh{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}.nh small,.dr small{color:var(--sub);font-weight:400;font-size:12px}
+.tg{font-style:normal;font-size:12px;font-weight:700;line-height:20px;padding:0 8px;border-radius:10px;background:#eef0f3;color:#4b5563;white-space:nowrap;text-align:center}.tg.t1{background:#fdecec;color:var(--up)}.tg.t2{background:#eaf1fe;color:var(--down)}
+.ng{display:flex;flex-wrap:wrap;gap:10px 28px;margin:12px 0}.ng span{display:block;font-size:12.5px;color:var(--sub)}.ng b{font-size:17px;white-space:nowrap}#bgap{font-size:14px;line-height:25px}
+#bnow{position:relative;display:inline-block;padding-bottom:3px}#bnow::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px;background:currentColor;transform:scaleX(0);transform-origin:left;opacity:0}#bnow.fu::after{background:var(--up);animation:bline .9s ease-out}#bnow.fd::after{background:var(--down);animation:bline .9s ease-out}
+@keyframes bline{0%{transform:scaleX(0);opacity:1}45%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}@media(prefers-reduced-motion:reduce){#bnow::after{animation-name:bfade!important;transform:none}}@keyframes bfade{0%{opacity:1}100%{opacity:0}}
+.cd{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:12.5px}.nh+.cd{margin-top:10px}.cd span{color:var(--sub);margin-right:3px}.cd i{font-style:normal;border:1px solid var(--line);border-radius:5px;padding:1px 7px}
+.dr{display:grid;grid-template-columns:78px 52px minmax(0,1fr);gap:8px;align-items:center;padding:8px 2px;border-top:1px solid var(--line)}.dr:first-of-type{border:0}.dr>span{color:var(--sub);font-size:13px}.dr>b{font-size:14px}
 /* 창이 좁아지면 자산 줄을 메뉴 아래로 내린다. 메뉴와 숫자는 줄어들며 겹치지 않는다 */
 nav{flex:1 0 auto}#top{flex:none}#top span{white-space:nowrap}#acct{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}
 @media(max-width:1240px){header{height:auto;flex-wrap:wrap;row-gap:0}#top{order:9;flex:1 0 100%;width:100%;flex-wrap:wrap;gap:3px 14px;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line)}#conn{display:inline}}
@@ -1425,7 +1431,7 @@ function amerge(x,y){
 
 /* ---------- 내 계좌 자동매매 ---------- */
 const ADEF={tp:5,sl:8,x:10,r:3,s:60,ma:5,calm:true,pct:100,hide:AHIDE};
-const AHOW={T:'자동 익절',S:'자동 손절',E:'자동 시간 매도',M:'자동분 직접 매도'},AWHY={T:'익절',S:'손절',E:'시간 매도',N:'거래 없음',M:'직접 매도'},ANO={btc:'쉬는 날: 비트코인이 평균보다 낮았어요',none:'쉬는 날: 조건에 맞는 종목이 없었어요',data:'쉬는 날: 빗썸 시세가 비어 점수를 계산하지 못했어요',cash:'쉬는 날: 살 수 있는 돈이 5,000원보다 적었어요',late:'쉬는 날: 그날 거래가 없었어요',off:'자동매매가 켜져 있지 않았어요.'};
+const AHOW={T:'자동 익절',S:'자동 손절',E:'자동 시간 매도',M:'자동분 직접 매도'},AWHY={T:'익절',S:'손절',E:'시간 매도',N:'거래 없음',M:'직접 매도'},ANO={btc:'비트코인이 평균보다 낮음',none:'조건에 맞는 종목 없음',data:'빗썸 시세가 비어 점수 계산 못 함',cash:'살 돈이 5,000원보다 적음',late:'그날 거래가 없었음',off:'자동매매 꺼져 있었음'};
 const aset=()=>({...ADEF,...(S.am?.set||{})}),axh=x=>(x<6?'새벽 ':x<12?'아침 ':x===12?'낮 ':'오후 ')+(x>12?x-12:x)+'시';
 const axt=p=>{const m=Math.round((p.x-at0(p.d))/6e4);return m%60?'밤 '+(Math.floor(m/60)-12)+'시 '+m%60+'분':axh(m/60)};
 const alist=()=>Object.keys(S.am?.days||{}).sort().flatMap(d=>(S.am.days[d].b||[]).map(p=>({d,...p}))),aopenL=()=>alist().filter(p=>!p.w);
@@ -1535,6 +1541,14 @@ function drawMon(){
  aput('aubars','<svg width="'+w+'" height="'+H+'" role="img" aria-label="달마다 번 돈"><line x1="8" x2="'+(w-8)+'" y1="'+z+'" y2="'+z+'" stroke="#9aa1ac"/>'+k.map((m,i)=>{const x=o[m],c=8+s*(i+.5),h=Math.max(2,Math.abs(x.g)*u),y=x.g>=0?z-h:z;return'<g><title>'+m.replace('-','년 ')+'월: '+sg(x.g)+won(x.g)+', 판 횟수 '+x.n+'번, 번 매매 '+x.w+'번</title><rect x="'+(c-s/2)+'" y="0" width="'+s+'" height="'+H+'" fill="transparent"/><rect x="'+(c-bw/2)+'" y="'+y+'" width="'+bw+'" height="'+h+'" rx="3" fill="'+(x.g>=0?'#e02f35':'#1763d6')+'"/><text class="v" x="'+c+'" y="'+(x.g>=0?y-7:y+h+15)+'" text-anchor="middle">'+sg(x.g)+aman(x.g)+'</text><text x="'+c+'" y="'+(H-22)+'" text-anchor="middle">'+ +m.slice(5)+'월</text><text x="'+c+'" y="'+(H-6)+'" text-anchor="middle">'+x.n+'번</text></g>'}).join('')+'</svg>');
 }
 function formFill(){const s=aset();$('f-tp').value=s.tp;$('f-sl').value=s.sl;$('f-x').value=s.x;$('f-r').value=s.r;$('f-s').value=s.s;$('f-ma').value=s.ma;$('f-pct').value=s.pct;$('f-calm').checked=s.calm;$('f-hide').value=s.hide.join(', ');auDirty=false;$('f-msg').textContent=''}
+/* 비트코인 현재가만 따로 바꾼다. 값이 달라지면 숫자 아래로 줄이 지나간다 (오르면 빨강, 내리면 파랑) */
+let btcP=0,btcN=0;setInterval(()=>{if(page==='auto'&&!down&&document.visibilityState==='visible')btcTick(T['KRW-BTC']?.trade_price,btcN)},300);
+function btcTick(n,need){
+ const e=$('bnow'),g=$('bgap');if(!e)return;const d=btcP&&n?n-btcP:0,s=n?won(n):'-';if(e.textContent!==s)e.textContent=s;
+ const k=n&&need?n>need?'up':'down':'';if(e._k!==k){e._k=k;e.classList.remove('up','down');if(k)e.classList.add(k)}
+ if(d){e.classList.remove('fu','fd');void e.offsetWidth;e.classList.add(d>0?'fu':'fd')}btcP=n||btcP;
+ const q=n&&need?sg(n-need)+won(n-need)+' ('+pc(n/need-1)+')':'-';if(g.textContent!==q){g.textContent=q;g.className=k}
+}
 function drawAuto(){
  if(page!=='auto'||down)return;const a=S.am,st=aset(),tk=akey(Date.now()),L=alist(),D=L.filter(p=>p.w&&p.pl!=null),op=L.filter(p=>!p.w),tot=aequity(),sum=D.reduce((x,p)=>x+p.pl,0),fee=D.reduce((x,p)=>x+(p.fe||0),0);
  if(!auDirty&&$('f-tp')._k!==JSON.stringify(st)){formFill();$('f-tp')._k=JSON.stringify(st)}
@@ -1545,9 +1559,14 @@ function drawAuto(){
  aput('ausum',tile('총 자산',won(tot),agn(Math.round(al),sg(Math.round(al))+won(al)+' ('+pc(al/S.start)+')'))+tile('자동매매로 번 돈',sg(Math.round(sum))+won(sum),a?.base?pc(sum/a.base):'아직 없음',cls(Math.round(sum)))+tile('산 날',new Set(L.map(p=>p.d)).size+'일','번 날 '+ds.filter(x=>x>0).length+'일')+tile('지금 보유',op.length+'종목',op.length?won(op.reduce((x,p)=>x+p.q*(T[p.m]?.trade_price||p.i),0)):'주문 가능 '+won(freeCash()))+tile('같은 기간 은행 이자',won((a?.base||tot)*ABANK*dn/365),'연 3%로 가정'));
  const day=a?.days[tk],pre=!day&&auPre?.k===tk?auPre:null,o=day||pre,t0=aday0(Date.now()),nw=T['KRW-BTC']?.trade_price;
  const need=st.ma&&auBtc?amean(Array.from({length:st.ma-1},(_,i)=>auBtc[t0-AD*(i+1)]||NaN)):0;
- aput('autoday','<p><b>오늘 0시</b> '+(o?(pre?'<i class="lb watch">연습</i> ':'')+(o.w?ANO[o.w]:(o.b||[]).filter(p=>!p.rd).map(p=>esc(names[p.m]?.k||symOf(p.m))).join(', ')+' '+(pre?'매수였을 거예요':'매수')):a?.on&&a.from<=tk?'판정을 확인하는 중이에요.':'자동매매가 켜져 있지 않았어요.')+'</p>'+(pre?.b?'<div class="scroll">'+table(['코인','산 가격','판 가격·현재가','결과'],pre.b.map(p=>[nm(p.m),pf(p.i),pf(p.o||T[p.m]?.trade_price||p.i),(p.w?AWHY[p.w]:'보유 중')+' '+ap(((p.o||T[p.m]?.trade_price||p.i)/p.i-1)*100-ACOST)]),'')+'</div>':'')+
-  (day?.x||[]).map(x=>'<p><b>오늘 '+x.n+'회차</b> '+esc((day.b||[]).filter(p=>p.rd===x.n).map(p=>names[p.m]?.k||symOf(p.m)).join(', '))+' 매수 <span class="sub">직접 눌러서 '+ahms(x.t)+'에 삼</span></p>').join('')+
-  '<p><b>다음 0시</b> '+(!st.ma?'비트코인 조건 없이 매일 후보를 봐요.':!need||!nw?'비트코인 시세를 확인하는 중이에요.':'지금대로면 <b>'+(nw>need?'사는 날':'쉬는 날')+'</b>이에요.</p><p class="btc2"><span>비트코인 지금 <b class="'+(nw>need?'up':'down')+'">'+won(nw)+'</b></span><span>넘어야 하는 가격 <b class="lim">'+won(need)+'</b></span></p><p class="sub">비트코인이 이 가격보다 높아야 사요. 사는 날이어도 조건에 맞는 종목이 없으면 쉬어요.')+'</p>');
+ const row=(k,l,c,v)=>'<div class="dr"><span>'+k+'</span><i class="tg '+c+'">'+l+'</i><b>'+v+'</b></div>',nms=l=>l.map(p=>esc(names[p.m]?.k||symOf(p.m))).join(', '),ok0=!st.ma||need&&nw?!st.ma||nw>need:null;
+ aput('autoday','<div class="nx"><div class="nh"><span>다음 0시</span><i class="tg '+(ok0===null?'':ok0?'t1':'t2')+'">'+(ok0===null?'확인 중':ok0?'사는 날':'쉬는 날')+'</i><small>'+(a?.on?'지금 가격 기준':'자동매매 꺼짐')+'</small></div>'+
+   (st.ma?'<div class="ng"><div><span>비트코인 지금</span><b id="bnow"></b></div><div><span>넘어야 하는 가격</span><b>'+(need?won(need):'-')+'</b></div><div><span>차이</span><b id="bgap"></b></div></div>':'')+
+   '<div class="cd"><span>살 조건</span>'+[(st.ma?'비트코인 '+st.ma+'일 평균 위':'비트코인 조건 없음'),st.r===1?'1위만':'1~'+st.r+'위',st.s+'점 이상'].concat(st.calm?['급등 제외']:[]).map(x=>'<i>'+x+'</i>').join('')+'</div></div>'+
+  row('오늘 0시',o?(o.w?(o.w==='off'?'꺼짐':'쉼'):pre?'연습':'매수'):'-',o&&!o.w?'t1':'',o?(o.w?ANO[o.w]:nms((o.b||[]).filter(p=>!p.rd))):a?.on&&a.from<=tk?'확인 중':'자동매매 꺼져 있었음')+
+  (day?.x||[]).map(x=>row('오늘 '+x.n+'회차','매수','t1',nms((day.b||[]).filter(p=>p.rd===x.n))+' <small>'+ahms(x.t)+'</small>')).join('')+
+  (pre?.b?'<div class="scroll">'+table(['코인','산 가격','판 가격·현재가','결과'],pre.b.map(p=>[nm(p.m),pf(p.i),pf(p.o||T[p.m]?.trade_price||p.i),(p.w?AWHY[p.w]:'보유 중')+' '+ap(((p.o||T[p.m]?.trade_price||p.i)/p.i-1)*100-ACOST)]),'')+'</div>':''));
+ btcN=need||0;btcTick(nw,need);
  aput('auhold',op.length?op.map(p=>{const n=T[p.m]?.trade_price||p.i,g=p.q*(n*(1-S.fee)-p.i*(1+p.fr));return'<div class="hc"><div class="hh">'+nm(p.m)+'<b>'+aw(g)+' '+ap(g/(p.q*p.i)*100)+'</b></div>'+gauge(p)+'<div class="hs"><span>지금 <b>'+pf(n)+'</b></span><span>산 금액 <b>'+won(p.q*p.i)+'</b></span><span>'+(p.rd?p.rd+'회차':'0시')+' <b>'+p.rk+'위 · '+p.sc+'점</b></span><span>안 닿으면 <b>'+axt(p)+' 매도</b></span></div></div>'}).join(''):'<p class="empty">자동매매로 들고 있는 종목이 없어요.</p>');
  const ld=day||pre||a?.days[Object.keys(a?.days||{}).sort().pop()],lk=day||pre?tk:Object.keys(a?.days||{}).sort().pop();const lx=ld?.x?.length?ld.x[ld.x.length-1]:null,lc=lx?.c||ld?.c;$('aupt').textContent=lk?awhen(lk)+' '+(lx?.c?lx.n+'회차':'0시')+' 후보와 점수':'0시 후보와 점수';
  aput('aupick',lc?.length?table(['순위','코인','점수','','전날 거래대금(백만)','결과'],lc.map((c,i)=>{const b=(ld.b||[]).some(p=>p.m===c[0]&&(p.rd||0)===(lx?.c?lx.n:0));return[i+1+'위',nm(c[0]),'<b>'+c[1]+'</b>',bar(c[1],b?'':'g'),nf(c[3]),b?'<b class="up">매수</b>':'<span class="sub">'+esc(c[4]||'매수 안 함')+'</span>']}),''):'<p class="empty">0시에 뽑힌 종목과 점수가 여기에 보여요. 미리 보려면 위의 "오늘 0시였다면?"을 누르세요.</p>');
@@ -1605,7 +1624,7 @@ $('auseg').onclick=e=>{const b=e.target.closest('button');if(b){auSeg=b.dataset.
 new ResizeObserver(()=>{if(page==='auto'){drawEq();drawMon()}}).observe($('auline'));
 
 /* 새 버전이 올라오면 브라우저가 기억한 예전 화면 대신 새 화면을 연다. 입력 중이면 건드리지 않는다 */
-const VER='a57bcdaaff';
+const VER='b0f0698881';
 async function checkVer(){
  try{const v=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();
   if(!/^[0-9a-f]{10}$/.test(v)||v===VER||new URLSearchParams(location.search).get('v')===v)return;
