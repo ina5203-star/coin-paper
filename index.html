@@ -167,6 +167,7 @@ body.mlist #list{display:flex;position:static;width:100%;height:100%;box-shadow:
 .ng{display:flex;flex-wrap:wrap;gap:10px 28px;margin:12px 0}.ng span{display:block;font-size:12.5px;color:var(--sub)}.ng b{font-size:17px;white-space:nowrap}#bgap{font-size:14px;line-height:25px}
 #bnow{position:relative;display:inline-block;padding-bottom:3px}#bnow::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px;background:currentColor;transform:scaleX(0);transform-origin:left;opacity:0}#bnow.fu::after{background:var(--up);animation:bline .9s ease-out}#bnow.fd::after{background:var(--down);animation:bline .9s ease-out}
 @keyframes bline{0%{transform:scaleX(0);opacity:1}45%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}@media(prefers-reduced-motion:reduce){#bnow::after{animation-name:bfade!important;transform:none}}@keyframes bfade{0%{opacity:1}100%{opacity:0}}
+.ggn{position:relative;height:20px;margin-top:6px}.ggn span,.ggl .gm{position:absolute;transform:translateX(-50%);white-space:nowrap}.ggn span{font-size:12.5px;font-weight:700}.ggn .u{color:var(--up)}.ggn .d{color:var(--down)}.ggl{position:relative}.ggl .gm{top:0;color:var(--ink);font-weight:700}
 .wn{margin:0 16px 14px;border:1px solid var(--line);border-radius:8px;padding:12px 14px}#wnform{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px;align-items:end}#wnform .fg{display:block}#wnform .ck{grid-column:1/4;margin:0}#wnform label{white-space:nowrap}#wnform input[type=time]{width:100%;padding-left:8px;padding-right:4px}#wnst:not(:empty){margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:#f6f7f9;border-radius:6px;padding:8px 10px;font-size:13px}#wnst .btn{margin-left:auto;padding:4px 10px}@media(max-width:560px){#wnform{grid-template-columns:1fr 1fr}#wnform .ck{grid-column:1/-1}#w-go{grid-column:1/-1}}
 .cd{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:12.5px}.nh+.cd{margin-top:10px}.cd span{color:var(--sub);margin-right:3px}.cd i{font-style:normal;border:1px solid var(--line);border-radius:5px;padding:1px 7px}
 .dr{display:grid;grid-template-columns:90px 52px minmax(0,1fr);gap:8px;align-items:center;padding:8px 2px;border-top:1px solid var(--line)}.dr:first-of-type{border:0}.dr>span{color:var(--sub);font-size:13px}.dr>b{font-size:14px}
@@ -1545,7 +1546,8 @@ const aput=(i,h)=>{const e=$(i);if(e._s!==h){e._s=h;e.innerHTML=h;return true}},
 const ahms=t=>{const d=new Date(t+9*AH);return two(d.getUTCHours())+':'+two(d.getUTCMinutes())};
 /* 손절가에서 익절가 사이의 지금 위치 */
 function gauge(p){const n=T[p.m]?.trade_price||p.i,f=v=>Math.max(0,Math.min(100,(v-p.sl)/(p.tp-p.sl)*100)),a=f(p.i),b=f(n),up=n>=p.i;
- return'<div class="gg" role="img" aria-label="손절 '+pf(p.sl)+', 산 가격 '+pf(p.i)+', 지금 '+pf(n)+', 익절 '+pf(p.tp)+'"><i class="'+(up?'u':'d')+'" style="left:'+Math.min(a,b)+'%;width:'+Math.abs(b-a)+'%"></i><u style="left:'+a+'%"></u><s style="left:'+b+'%"></s></div><div class="ggl"><span>손절 '+pf(p.sl)+'</span><span>산 가격 '+pf(p.i)+'</span><span>익절 '+pf(p.tp)+'</span></div>'}
+ const k=(v,m)=>'left:clamp('+m+'px,'+v+'%,calc(100% - '+m+'px))',c=up?'u':'d';
+ return'<div class="ggn"><span class="'+c+'" style="'+k(b,52)+'">지금 '+pf(n)+' ('+pc(n/p.i-1)+')</span></div><div class="gg" role="img" aria-label="손절 '+pf(p.sl)+', 산 가격 '+pf(p.i)+', 지금 '+pf(n)+', 익절 '+pf(p.tp)+'"><i class="'+(up?'u':'d')+'" style="left:'+Math.min(a,b)+'%;width:'+Math.abs(b-a)+'%"></i><u style="left:'+a+'%"></u><s style="left:'+b+'%"></s></div><div class="ggl"><span>손절 '+pf(p.sl)+'</span><span class="gm" style="'+k(a,125)+'">산 가격 '+pf(p.i)+'</span><span>익절 '+pf(p.tp)+'</span></div>'}
 const anice=(lo,hi)=>{const s=(hi-lo||1)/4,p=10**Math.floor(Math.log10(s)),k=[1,2,2.5,5,10].find(x=>x*p>=s)*p,o=[];for(let v=Math.floor(lo/k)*k;v<=hi+k*.999;v+=k)o.push(v);return o},aman=v=>nf(v/1e4,Math.abs(v)<1e5?1:0)+'만';
 /* 0시, 시간대, 예전 회차 매수의 이름 */
 const rl=n=>!n?'0시':typeof n==='number'?n+'회차':'시간대';
@@ -1597,7 +1599,7 @@ function drawAuto(){
   wd&&wv.z===2?'<i class="tg t1">'+(wl?'보유 중':'끝남')+'</i><b>'+wh+'</b><span>'+(wl?'익절·손절에 안 닿으면 '+ahms(wv.e)+'에 팔아요':'모두 팔았어요')+'</span>':wd&&wv.z===1?'<i class="tg">안 삼</i><b>'+wh+'</b><span>'+esc(wv.r)+'</span>':'');
  $('wnform').hidden=!!wo;$('w-go').textContent=$('w-s').value?'예약':'시작';
  btcN=need||0;btcTick(nw,need);
- aput('auhold',op.length?op.map(p=>{const n=T[p.m]?.trade_price||p.i,g=p.q*(n*(1-S.fee)-p.i*(1+p.fr));return'<div class="hc"><div class="hh">'+nm(p.m)+'<b>'+aw(g)+' '+ap(g/(p.q*p.i)*100)+'</b></div>'+gauge(p)+'<div class="hs"><span>지금 <b>'+pf(n)+'</b></span><span>산 금액 <b>'+won(p.q*p.i)+'</b></span><span>'+rl(p.rd)+' <b>'+p.rk+'위 · '+p.sc+'점</b></span><span>안 닿으면 <b>'+axt(p)+' 매도</b></span></div></div>'}).join(''):'<p class="empty">자동매매로 들고 있는 종목이 없어요.</p>');
+ aput('auhold',op.length?op.map(p=>{const n=T[p.m]?.trade_price||p.i,g=p.q*(n*(1-S.fee)-p.i*(1+p.fr));return'<div class="hc"><div class="hh">'+nm(p.m)+'<b>'+aw(g)+' '+ap(g/(p.q*p.i)*100)+'</b></div>'+gauge(p)+'<div class="hs"><span>산 금액 <b>'+won(p.q*p.i)+'</b></span><span>'+rl(p.rd)+' <b>'+p.rk+'위 · '+p.sc+'점</b></span><span>안 닿으면 <b>'+axt(p)+' 매도</b></span></div></div>'}).join(''):'<p class="empty">자동매매로 들고 있는 종목이 없어요.</p>');
  const ld=day||pre||a?.days[Object.keys(a?.days||{}).sort().pop()],lk=day||pre?tk:Object.keys(a?.days||{}).sort().pop();const lx=ld?.x?.length?ld.x[ld.x.length-1]:null,lc=lx?.c||ld?.c;$('aupt').textContent=lk?awhen(lk)+' '+(lx?.c?rl(lx.n)+' '+ahms(lx.t):'0시')+' 후보와 점수':'0시 후보와 점수';
  aput('aupick',lc?.length?table(['순위','코인','점수','','전날 거래대금(백만)','결과'],lc.map((c,i)=>{const b=(ld.b||[]).some(p=>p.m===c[0]&&(p.rd||0)===(lx?.c?lx.n:0));return[i+1+'위',nm(c[0]),'<b>'+c[1]+'</b>',bar(c[1],b?'':'g'),nf(c[3]),b?'<b class="up">매수</b>':'<span class="sub">'+esc(c[4]||'매수 안 함')+'</span>']}),''):'<p class="empty">0시에 뽑힌 종목과 점수가 여기에 보여요. 미리 보려면 위의 "오늘 0시였다면?"을 누르세요.</p>');
  const W=D.filter(p=>p.pl>0),F=D.filter(p=>p.pl<=0),rt=p=>p.pl/(p.q*p.i)*100,av=l=>l.length?ap(l.reduce((x,p)=>x+rt(p),0)/l.length):'-',ct=w=>D.filter(p=>p.w===w).length,bs=[...D].sort((x,y)=>rt(y)-rt(x)),nb=p=>p?esc(names[p.m]?.k||symOf(p.m))+' '+awhen(p.d):'';
@@ -1638,7 +1640,7 @@ $('auseg').onclick=e=>{const b=e.target.closest('button');if(b){auSeg=b.dataset.
 new ResizeObserver(()=>{if(page==='auto'){drawEq();drawMon()}}).observe($('auline'));
 
 /* 새 버전이 올라오면 브라우저가 기억한 예전 화면 대신 새 화면을 연다. 입력 중이면 건드리지 않는다 */
-const VER='c72d417bae';
+const VER='155392c1ad';
 async function checkVer(){
  try{const v=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();
   if(!/^[0-9a-f]{10}$/.test(v)||v===VER||new URLSearchParams(location.search).get('v')===v)return;
