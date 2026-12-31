@@ -1,0 +1,46 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="robots" content="noindex"><title>점수 백테스트 (임시)</title><style>body{font:13px/1.5 monospace;white-space:pre-wrap;margin:12px}</style><div id="st">시작</div><div id="out"></div><script>
+(async()=>{const $=i=>document.getElementById(i),say=s=>$('st').textContent=s,L=[],log=s=>L.push(s);
+try{
+const N=+(new URLSearchParams(location.search).get('n')||365),src=(await fetch('index.html?bt='+Date.now()).then(r=>r.text())).replace(/\r\n/g,'\n'),a=src.indexOf('const amean=v=>'),b=src.indexOf('/* 거래대금은 전날 일봉으로 본다.');
+const AH=36e5,AD=864e5,lib=new Function('AH','AD',src.slice(a,b)+';return{ascore,acalm}')(AH,AD),HIDE=['BTC','ETH','XRP','USDT','SOL','SUI','ADA','BCH','TRX','DOGE'];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));let gate=0,req=0,r429=0,bad=0;
+const get=async p=>{for(let i=0;;i++){const n=performance.now(),w=Math.max(0,gate-n);gate=Math.max(gate,n)+15;if(w>4)await sleep(w);req++;try{const r=await fetch('https://api.bithumb.com/v1/'+p);if(r.status===429)r429++;if(r.status===404||r.status===400)return[];if(!r.ok)throw Error(r.status);const j=await r.json();if(!Array.isArray(j)){if(/404|400/.test(JSON.stringify(j).slice(0,80)))return[];throw Error('fmt')}return j}catch(e){if(i>=7)throw e;await sleep(500*2**i)}}};
+const kst=t=>new Date(t+9*AH).toISOString().slice(0,19),cd=async(u,m,to,n=200)=>(await get('candles/'+u+'?market='+m+'&count='+n+'&to='+kst(to))).map(x=>[Date.parse(x.candle_date_time_utc+'Z'),x.opening_price,x.high_price,x.low_price,x.trade_price,x.candle_acc_trade_volume||0,x.candle_acc_trade_price||0]).sort((a,b)=>a[0]-b[0]);
+const pool=async(l,f,n=16)=>{let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<l.length){const k=i++;await f(l[k],k)}}))};
+const all=await get('market/all?isDetails=true'),nm=Object.fromEntries(all.map(x=>[x.market,x.korean_name])),ids=all.filter(x=>x.market.startsWith('KRW-')&&x.market_warning!=='CAUTION').map(x=>x.market);
+const last=Date.parse('2026-12-31T00:00:00+09:00'),D={};let k=0;
+await pool(ids,async m=>{const o=new Map();for(let to=last+AD,j=0;j<Math.ceil((N+10)/200);j++){const c=await cd('days',m,to);c.forEach(x=>o.set(x[0],x));if(c.length<200)break;to=c[0][0]}D[m]=o;if(++k%20===0)say('일봉 '+k+'/'+ids.length)});
+const TT=[];for(let i=N-1;i>=0;i--){const t=last-i*AD;TT.push([t,ids.map(m=>[m,D[m].get(t-AD)?.[6]||0]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,20)])}
+const need=new Set(),bl=(u,t)=>Math.floor(t/(u*6e4*200));for(const[t,top]of TT)for(const[m]of top)for(const u of[60,240])for(let q=bl(u,t-111*u*6e4),z=bl(u,u===60?t+11*AH:t-1);q<=z;q++)need.add(u+'|'+m+'|'+q);
+const C={60:{},240:{}},NL=[...need];k=0;await pool(NL,async s=>{const[u,m,q]=s.split('|'),c=await cd('minutes/'+u,m,(+q+1)*u*6e4*200),M=C[u][m]||(C[u][m]=new Map());c.forEach(x=>M.set(x[0],x));if(++k%50===0)say('시간봉 '+k+'/'+NL.length+' 요청 '+req+' 429 '+r429)});
+const win=(M,u,at)=>{const o=[];for(let i=110;i>=1;i--){const x=M.get(at-i*u*6e4);if(x)o.push(x)}return o};
+/* 매매 결과: 익절 tp, 손절 sl, x시간 뒤 매도. 한 시간봉에 둘 다 닿으면 5분봉으로 순서를 가린다 */
+let amb=0;const sim=async(m,t,tp,sl,x)=>{const M=C[60][m],f=[];for(let i=0;i<x;i++){const z=M.get(t+i*AH);if(z)f.push(z)}if(!f.length)return null;const p=f[0][1],hi=p*(1+tp/100),lo=p*(1-sl/100);
+ const step=z=>z[3]<=lo?[Math.min(lo,z===f[0]?lo:z[1]),'S']:z[2]>=hi?[hi,'T']:null;
+ for(const z of f){if(z[3]<=lo&&z[2]>=hi){amb++;for(const y of(await cd('minutes/5',m,z[0]+AH,12)).filter(y=>y[0]>=z[0])){const r=step(y);if(r)return[(r[0]/p-1)*100-.08,r[1]]}}const r=step(z);if(r)return[(r[0]/p-1)*100-.08,r[1]]}
+ return[(f[f.length-1][4]/p-1)*100-.08,'E']};
+const days=[],A=[];let nul=0;say('점수 계산');
+for(const[t,top]of TT){const l=[];for(const[m,v]of top){const h=win(C[60][m],60,t),q=win(C[240][m],240,t),x=lib.ascore(h,60,t),y=lib.ascore(q,240,t);if(x===null||y===null){nul++;continue}l.push({m,t,s:(x+y)/2,x,y,calm:lib.acalm(h,t),v})}
+ l.sort((a,b)=>b.s-a.s||Math.round(b.v)-Math.round(a.v)||a.m.localeCompare(b.m));l.forEach((x,i)=>x.rk=i+1);const bv=Array.from({length:5},(_,i)=>D['KRW-BTC'].get(t-(i+1)*AD)?.[4]),up=bv.every(Boolean)&&bv[0]>bv.reduce((a,b)=>a+b)/5;for(const x of l){x.up=up;x.hd=HIDE.includes(x.m.slice(4));x.r=await sim(x.m,t,5,8,10)}days.push({t,l,up});A.push(...l)}
+const f=(x,d=2)=>(x>=0?'+':'')+x.toFixed(d),avg=v=>v.length?v.reduce((a,b)=>a+b,0)/v.length:NaN,se=v=>{const m=avg(v);return Math.sqrt(v.reduce((a,x)=>a+(x-m)**2,0)/(v.length-1)/v.length)},key=t=>kst(t).slice(0,10);
+log('기간 '+key(TT[0][0])+' ~ '+key(last)+' 일수 '+days.length+' 점수계산 '+A.length+' 계산불가 '+nul+' 같은봉겹침 '+amb+' 요청 '+req+' 429 '+r429+' BTC조건통과 '+days.filter(d=>d.up).length);
+/* 1. 점수 분포 */
+const q=(v,p)=>{const s=[...v].sort((a,b)=>a-b);return s[Math.min(s.length-1,Math.floor(p*s.length))]};
+for(const[n,g]of[['상위20 전체',A.map(x=>x.s)],['1시간 점수',A.map(x=>x.x)],['4시간 점수',A.map(x=>x.y)],['그날 1등',days.filter(d=>d.l.length).map(d=>d.l[0].s)],['그날 1등(제외코인 뺌)',days.map(d=>d.l.find(x=>!x.hd)?.s).filter(x=>x!==undefined)]])log('[분포] '+n+' n='+g.length+' 최저 '+Math.min(...g)+' 10% '+q(g,.1)+' 중간 '+q(g,.5)+' 75% '+q(g,.75)+' 90% '+q(g,.9)+' 99% '+q(g,.99)+' 최고 '+Math.max(...g)+' 평균 '+avg(g).toFixed(1)+' | 60+ '+g.filter(x=>x>=60).length+' 70+ '+g.filter(x=>x>=70).length+' 80+ '+g.filter(x=>x>=80).length+' 90+ '+g.filter(x=>x>=90).length+' 100 '+g.filter(x=>x>=100).length+' 0점 '+g.filter(x=>x===0).length);
+log('[최고점 10] '+[...A].sort((a,b)=>b.s-a.s).slice(0,10).map(x=>key(x.t)+' '+nm[x.m]+' '+x.s+'('+x.x+'/'+x.y+') '+(x.r?f(x.r[0]):'-')).join(' ; '));
+/* 2. 규칙별 */
+const run=(o)=>{let c=1,pk=1,dd=0;const dr=[],tr=[],ser={};for(const d of days){if(!o.noma&&!d.up)continue;const b=d.l.slice(0,o.r||3).filter(x=>!(o.hide||HIDE).includes(x.m.slice(4))&&x.s>=o.s&&x.calm&&x.r&&(!o.max||x.s<o.max));if(!b.length)continue;const g=avg(b.map(x=>x.r[0]));tr.push(...b);dr.push(g);ser[d.t]=g;c*=1+g/100;pk=Math.max(pk,c);dd=Math.min(dd,c/pk-1)}return{c,dd,dr,tr,ser}};
+const row=(n,z)=>{const T=z.tr.map(x=>x.r[0]),mid=TT[Math.floor(N/2)][0],h=[0,1].map(i=>(Object.entries(z.ser).filter(([t])=>i?+t>=mid:+t<mid).reduce((a,[,g])=>a*(1+g/100),1)-1)*100);log(n+' | 산날 '+z.dr.length+' 번날 '+(100*z.dr.filter(x=>x>0).length/z.dr.length).toFixed(0)+'% | 매매 '+T.length+' 이김 '+(100*T.filter(x=>x>0).length/T.length).toFixed(1)+'% 건당 '+f(avg(T))+'±'+se(T).toFixed(2)+' 익절 '+z.tr.filter(x=>x.r[1]==='T').length+' 손절 '+z.tr.filter(x=>x.r[1]==='S').length+' | 1년 '+f((z.c-1)*100,1)+'% 최대하락 '+f(z.dd*100,1)+'% | 앞반 '+f(h[0],1)+' 뒤반 '+f(h[1],1))};
+for(const s of[0,30,40,45,50,55,60,65,70,75,80])row('[현재규칙] '+s+'점+',run({s}));
+row('[추가분] 50~60점만',run({s:50,max:60}));row('[추가분] 40~50점만',run({s:40,max:50}));
+const H2=HIDE.filter(x=>x!=='SOL');for(const s of[50,60])row('[솔라나 허용] '+s+'점+',run({s,hide:H2}));
+for(const s of[50,60,70])row('[BTC조건 없음] '+s+'점+',run({s,noma:1}));
+for(const s of[50,60,70])row('[1~10위] '+s+'점+',run({s,r:10}));
+/* 50점과 60점의 하루 차이 */
+{const x=run({s:50}).ser,y=run({s:60}).ser,ds=days.map(d=>(x[d.t]||0)-(y[d.t]||0));let lo=[];for(let i=0;i<4000;i++){let s=0;for(let j=0;j<ds.length;j++)s+=ds[Math.floor(Math.random()*ds.length)];lo.push(s)}lo.sort((a,b)=>a-b);log('[50-60 차이] 하루수익 합 '+f(ds.reduce((a,b)=>a+b,0),1)+'%p, 재추출 95% '+f(lo[100],1)+' ~ '+f(lo[3899],1)+' 0보다 큰 비율 '+(lo.filter(v=>v>0).length/40).toFixed(0)+'%')}
+/* 3. 점수대별 */
+const E=[[0,10],[10,20],[20,30],[30,40],[40,50],[50,60],[60,70],[70,80],[80,101]];
+for(const[n,g]of[['상위20 제외코인 뺌 전체일',x=>!x.hd],['BTC통과일+급등제외',x=>!x.hd&&x.up&&x.calm],['BTC통과+1~3위+급등제외',x=>!x.hd&&x.up&&x.calm&&x.rk<=3]]){for(const[lo,hi]of E){const v=A.filter(x=>x.r&&g(x)&&x.s>=lo&&x.s<hi),r=v.map(x=>x.r[0]);if(r.length)log('[점수대 '+n+'] '+lo+'~'+(hi-1)+' n='+r.length+' 이김 '+(100*r.filter(x=>x>0).length/r.length).toFixed(1)+'% 건당 '+f(avg(r))+'±'+(r.length>1?se(r).toFixed(2):'-')+' 익절 '+(100*v.filter(x=>x.r[1]==='T').length/v.length).toFixed(0)+'% 손절 '+(100*v.filter(x=>x.r[1]==='S').length/v.length).toFixed(0)+'%')}
+ const v=A.filter(x=>x.r&&g(x)),ms=avg(v.map(x=>x.s)),mr=avg(v.map(x=>x.r[0]));log('[상관 '+n+'] '+(v.reduce((a,x)=>a+(x.s-ms)*(x.r[0]-mr),0)/Math.sqrt(v.reduce((a,x)=>a+(x.s-ms)**2,0)*v.reduce((a,x)=>a+(x.r[0]-mr)**2,0))).toFixed(3))}
+$('out').textContent=L.join('\n');say('끝')}catch(e){$('out').textContent=L.join('\n');say('오류 '+e.stack)}})()
+</script></html>
